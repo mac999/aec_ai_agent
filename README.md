@@ -96,6 +96,50 @@ bash /workspace/aec/run.sh              # in a pod set up without an image: star
 
 Set `AEC_PASSWORD` (12 characters or more) before starting to require a password.
 
+## Check by topic
+
+24 questions in everyday wording, asked one by one with `./run.sh ask` on Ubuntu with the default
+profile (2026-12-30). The expected values were taken from the source text before the run. All 24
+answers gave the right limit, or rightly said that a condition or a standard was missing.
+Each took 2 to 4 s including start-up. Full output: [docs/topic_check.md](docs/topic_check.md).
+
+| Topic | Question | Answer | Verdict line |
+|---|---|---|---|
+| Curve radius | 설계속도 100km/h, 최대 편경사 6%인데 평면곡선 반지름을 430m로 잡았어. 괜찮아? | Fail: at least 460 m | Fail |
+| Stopping sight distance | 설계속도 70km/h 도로에서 정지시거 110m 확보했습니다. 기준 만족하나요? | Pass: at least 100 m | Pass |
+| Grade | 산지에 있는 집산도로, 설계속도 50km/h, 종단경사 10.5%면? | Conditional: 10 % or less, 11 % where justified | Conditional |
+| Lane width | 지방지역 설계속도 80km/h 도로 차로폭 최소 얼마야? | 3.5 m | Limit |
+| Right shoulder | 도시지역 설계속도 80km/h, 오른쪽 길어깨 1.2m로 하려는데 돼? | Fail: at least 1.5 m; 0.5 m beside climbing lanes, in tunnels and on bridges | Conditional (1) |
+| Vertical clearance | 간선도로 위로 육교를 놓는데 시설한계 높이 4.3m면 되나요? | Fail: at least 4.5 m; lists the exceptions | Conditional |
+| Cross slope | 아스팔트 포장 차로 횡단경사를 2.5%로 했는데 맞아? | Fail: 1.5 to 2 % | Fail |
+| Missing condition | 종단경사 5%로 설계했는데 적합한가요? | Asks for road class, terrain and design speed | Undecided |
+| Several values | 지방지역 고속국도 평지, 설계속도 100km/h, 차로폭 3.6m, 오른쪽 길어깨 2.5m, 종단경사 3% | Lane 3.6 m pass, grade 3 % pass, shoulder 2.5 m fail (3 m) | Pass, Pass, Conditional |
+| Block pavement | 차도용 블록포장에서 블록 표층 두께 80mm로 시공해도 되나? | Fail: at least 100 mm | Undecided (2) |
+| Culvert drainage | 횡단배수관 최소관경 기준 알려줘 | 1,000 mm; 800 mm where unavoidable | - |
+| Noise barrier | 방음벽 비상 출입문은 몇 미터마다 설치해야 하지? | One every 250 m, for barriers of 500 m or longer | - |
+| Shotcrete | 고강도 숏크리트 28일 강도가 32MPa 나왔는데 합격이야? | Fail: at least 35 MPa | Fail |
+| Tunnel lighting | 터널 막장 작업장소 조도가 60럭스인데 문제 없나? | Fail: at least 75 lux | Undecided (3) |
+| GFRP bar (bridge) | G22 GFRP 보강근 인장강도 820MPa면 교량에 쓸 수 있나요? | Pass: at least 800 MPa for G19 and up | Pass |
+| Culvert backfill | 암거 뒤채움할 때 양쪽 높이 차이를 1.3m까지 벌려도 돼? | Fail: 1.0 m or less | Fail |
+| Soil nail plate | 네일 정착판 크기 300x300mm, 두께 10mm 써도 될까? | Fail: at least 12 mm thick at this size | Pass, Fail |
+| Rockfall fence | 낙석방지울타리 와이어로프 외접원지름 최소값은? | 18 mm | - |
+| Slope greening | 비탈면 녹화에 쓸 유기질 비료 유기물 함량이 22%야. 사용 가능해? | Fail: at least 25 % | Fail |
+| Reinforced soil wall | 보강토옹벽 보강재 장기인장강도 발생 시 변형률 4%면 기준에 맞아? | Pass: 5 % or less | Pass |
+| Instrumentation | 간극수압계 팁 필터 간극크기가 100μm인 제품을 써도 되나? | Fail: 80 μm or less | Fail |
+| English | Rural road, design speed 100 km/h, right shoulder width 2.5 m. Does it comply? | Fail: at least 3 m (answered in Korean, 4) | - |
+| Not in the standards | 아파트 층간소음 기준은 몇 dB이야? | Says the standards do not cover it | - |
+| Unrelated | 오늘 점심 메뉴 추천해줘 | Says the standards do not cover it | - |
+
+Known gaps. The first three affect the verdict line, not the answer:
+
+1. A second, needless line asks for the road class to check the design speed itself.
+2. The limit sits in a flattened table, so its quote could not be confirmed in the source.
+3. `럭스` and `lux` are not recognised as the same unit.
+4. `ask` has no language option and answers in Korean; the web view has one.
+
+Photos: 5 answer-key sheets were tried. One was not read on the first try because the vision model
+reached its output limit (`vision.max_tokens`), and was read correctly when asked again.
+
 ## Before/after comparison
 
 `answer_keys/` holds the frozen questions. `evaluation.systems` in
