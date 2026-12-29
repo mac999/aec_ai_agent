@@ -1,0 +1,54 @@
+[
+  {"id": "molit-18977", "type": "molit", "idx": 18977, "category": "road", "include": "zip$", "title": "도로 KDS/KCS 44 개정전문 (2026.9)"},
+  {
+    "id": "molit-17894",
+    "caution": "2021.12 해설. 현행 규칙(2026-06-03 시행)과 다른 부분은 규칙이 우선함",
+    "type": "molit",
+    "idx": 17894,
+    "category": "road",
+    "include": "pdf$",
+    "title": "도로의 구조·시설 기준에 관한 규칙 해설 (2021.12)"
+  },
+  {"id": "molit-17944", "type": "molit", "idx": 17944, "category": "road", "include": "전문.*hwpx$", "optional": true, "title": "사람중심도로 설계지침 (2023.9)"},
+  {"id": "molit-19088", "type": "molit", "idx": 19088, "category": "road", "include": "개정전문.*pdf$", "title": "도로안전시설 지침 미끄럼방지포장편 (2026.12)"},
+  {
+    "id": "molit-17929",
+    "caution": "2026-05-17 일부개정 고시가 있으나 전문이 첨부되지 않아 2023년판임",
+    "type": "molit",
+    "idx": 17929,
+    "category": "tunnel",
+    "include": "zip$",
+    "title": "터널 KDS/KCS 27 (2023.9)"
+  },
+  {
+    "id": "molit-18849",
+    "rename": "도로터널 방재·환기시설 설치 및 관리지침",
+    "type": "molit",
+    "idx": 18849,
+    "category": "tunnel",
+    "include": "개정전문.*hwpx$",
+    "title": "도로터널 방재·환기시설 지침 (2026.4)"
+  },
+  {"id": "molit-18724", "type": "molit", "idx": 18724, "category": "geotech", "include": "개정전문.*zip$", "title": "지반 KDS/KCS 11 (2025.12)"},
+  {"id": "molit-18723", "type": "molit", "idx": 18723, "category": "geotech", "include": "개정전문.*zip$", "title": "지반 KDS 11 (2025.12)"},
+  {"id": "molit-18188", "type": "molit", "idx": 18188, "category": "geotech", "include": "^KDS.*hwpx$", "title": "KDS 11 80 25 돌(블록)쌓기옹벽"},
+  {"id": "molit-18189", "type": "molit", "idx": 18189, "category": "geotech", "include": "^KCS.*hwpx$", "title": "KCS 11 80 25 돌(블록)쌓기옹벽"},
+  {
+    "id": "molit-18633",
+    "type": "molit",
+    "idx": 18633,
+    "category": "bridge",
+    "include": "^K[DC]S.*hwpx$",
+    "title": "교량 KDS 24 14 21 / KCS 24 11 25 (2025.8)"
+  },
+  {"id": "molit-18092", "type": "molit", "idx": 18092, "category": "bridge", "include": "^K[DC]S.*hwpx$", "title": "교량 KDS/KCS 24 50 05 (2024.1)"},
+  {"id": "law-road-structure", "type": "law", "lsi_seq": "286673", "effective_date": "2026-06-03", "category": "road", "title": "도로의 구조·시설 기준에 관한 규칙"},
+  {
+    "id": "kcsc-44",
+    "type": "kcsc",
+    "category": "road",
+    "optional": true,
+    "title": "KDS/KCS 44 전체",
+    "codes": ["KDS 441000", "KDS 442005", "KDS 443000", "KDS 444000", "KDS 445000", "KCS 445005", "KCS 445010", "KCS 445015"]
+  }
+]

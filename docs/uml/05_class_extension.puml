@@ -1,0 +1,65 @@
+@startuml
+!include _style.iuml
+left to right direction
+class Registry {
+  +register(name)
+  +create(name, ...)
+  +names()
+}
+abstract class Collector {
+  +fetch()
+  +locate(url, title, clause)
+}
+abstract class Retriever {
+  +search(query, k)
+}
+abstract class GraphStore {
+  +load(nodes, edges)
+  +find() / around()
+}
+abstract class Exporter {
+  +export()
+}
+abstract class ItemBuilder {
+  +build()
+}
+abstract class Stage {
+  +outputs()
+  +run()
+  +fingerprint()
+}
+Registry --> Collector
+Registry --> Retriever
+Registry --> GraphStore
+Registry --> Exporter
+Registry --> ItemBuilder
+Registry --> Stage
+class LawGoKr
+class MolitNotice
+class KcscApi
+class BM25
+class Dense
+class Hybrid
+class FalkorGraph
+class MemoryGraph
+class Finetune
+class Rag
+class Vector
+class GraphCsv
+class "RuleTableItems 외 5종" as IB
+class "Collect 외 8단계" as ST
+Collector <|-- LawGoKr
+Collector <|-- MolitNotice
+Collector <|-- KcscApi
+Retriever <|-- BM25
+Retriever <|-- Dense
+Retriever <|-- Hybrid
+GraphStore <|-- FalkorGraph
+GraphStore <|-- MemoryGraph
+Exporter <|-- Finetune
+Exporter <|-- Rag
+Exporter <|-- Vector
+Exporter <|-- GraphCsv
+ItemBuilder <|-- IB
+Stage <|-- ST
+@enduml

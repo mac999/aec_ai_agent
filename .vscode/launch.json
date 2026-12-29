@@ -1,0 +1,13 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {"name": "Web view", "type": "debugpy", "request": "launch", "program": "${workspaceFolder}/run.py", "args": ["--agent", "road-local", "web"], "cwd": "${workspaceFolder}", "console": "integratedTerminal", "justMyCode": true, "env": {"PYTHONUTF8": "1"}},
+    {"name": "Ask one question", "type": "debugpy", "request": "launch", "program": "${workspaceFolder}/run.py", "args": ["--agent", "road-local", "ask", "${input:question}"], "cwd": "${workspaceFolder}", "console": "integratedTerminal", "justMyCode": true, "env": {"PYTHONUTF8": "1"}},
+    {"name": "Pipeline: one stage", "type": "debugpy", "request": "launch", "program": "${workspaceFolder}/run.py", "args": ["--agent", "road-local", "pipeline", "--force", "--only", "${input:stage}"], "cwd": "${workspaceFolder}", "console": "integratedTerminal", "justMyCode": true, "env": {"PYTHONUTF8": "1"}},
+    {"name": "Tests", "type": "debugpy", "request": "launch", "module": "pytest", "args": ["-q"], "cwd": "${workspaceFolder}", "console": "integratedTerminal", "justMyCode": true, "env": {"PYTHONUTF8": "1"}}
+  ],
+  "inputs": [
+    {"id": "question", "type": "promptString", "description": "Question", "default": "설계속도 80km/h 주간선도로 평지, 종단경사 6% 적합해?"},
+    {"id": "stage", "type": "pickString", "description": "Stage", "options": ["corpus", "graph", "index", "benchmark", "datasets", "evaluate", "prepare", "synthesize", "collect"], "default": "corpus"}
+  ]
+}

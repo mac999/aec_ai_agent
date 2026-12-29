@@ -1,0 +1,10 @@
+.pylibs/
+.env
+__pycache__/
+*.pyc
+.pytest_cache/
+output/
+input_data/raw/
+input_data/docs/
+*.log
+.tools/

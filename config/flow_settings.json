@@ -1,0 +1,38 @@
+{
+ "_comment": "Settings a flow may change, by stage. key: dotted name in config.json; a list of typed specs is entered by type. kind: int, number, bool, choice, or pick (which parts to use). A key belongs to one stage. Labels are in web/i18n under set.<key>.",
+ "synthesize": [
+  {"key": "synthesis.model", "kind": "choice", "options": ["qwen3:30b-a3b", "qwen3.8-27b-64k:latest"]},
+  {"key": "synthesis.qa_per_chunk", "kind": "int", "min": 1, "max": 6},
+  {"key": "synthesis.max_samples_per_doc", "kind": "int", "min": 5, "max": 200},
+  {"key": "synthesis.parallel", "kind": "int", "min": 1, "max": 16}
+ ],
+ "corpus": [
+  {"key": "corpus.max_chars", "kind": "int", "min": 200, "max": 3000},
+  {"key": "corpus.min_chars", "kind": "int", "min": 0, "max": 200},
+  {"key": "corpus.min_coverage", "kind": "number", "min": 0, "max": 1, "step": 0.05}
+ ],
+ "index": [
+  {"key": "retrieval.embed_model", "kind": "choice", "options": ["bge-m3", "nomic-embed-text"]}
+ ],
+ "datasets": [
+  {"key": "datasets", "kind": "pick"},
+  {"key": "datasets.finetune.valid_share", "kind": "number", "min": 0, "max": 0.5, "step": 0.01},
+  {"key": "datasets.finetune.exclude_benchmark_docs", "kind": "bool"},
+  {"key": "datasets.vector.format", "kind": "choice", "options": ["npy", "jsonl"]}
+ ],
+ "evaluate": [
+  {"key": "evaluation.systems", "kind": "pick"},
+  {"key": "retrieval.top_k", "kind": "int", "min": 1, "max": 20},
+  {"key": "retrieval.candidates", "kind": "int", "min": 10, "max": 200},
+  {"key": "retrieval.dense_weight", "kind": "number", "min": 0, "max": 1, "step": 0.05},
+  {"key": "retrieval.max_per_clause", "kind": "int", "min": 1, "max": 6},
+  {"key": "retrieval.hops", "kind": "int", "min": 1, "max": 3},
+  {"key": "agent.max_sources", "kind": "int", "min": 1, "max": 20},
+  {"key": "agent.source_chars", "kind": "int", "min": 300, "max": 3000},
+  {"key": "agent.reference_limit", "kind": "int", "min": 0, "max": 10},
+  {"key": "llm.max_tokens", "kind": "int", "min": 200, "max": 4000},
+  {"key": "llm.temperature", "kind": "number", "min": 0, "max": 1, "step": 0.1},
+  {"key": "vision.max_tokens", "kind": "int", "min": 1000, "max": 8000},
+  {"key": "evaluation.hit_k", "kind": "int", "min": 1, "max": 20}
+ ]
+}

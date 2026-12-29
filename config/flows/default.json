@@ -1,0 +1,129 @@
+{
+ "stages": {
+  "collect": {
+   "pos": [
+    0,
+    150
+   ],
+   "settings": {}
+  },
+  "prepare": {
+   "pos": [
+    215,
+    150
+   ],
+   "settings": {}
+  },
+  "synthesize": {
+   "pos": [
+    430,
+    10
+   ],
+   "settings": {}
+  },
+  "corpus": {
+   "pos": [
+    430,
+    250
+   ],
+   "settings": {}
+  },
+  "graph": {
+   "pos": [
+    645,
+    150
+   ],
+   "settings": {}
+  },
+  "index": {
+   "pos": [
+    645,
+    340
+   ],
+   "settings": {}
+  },
+  "benchmark": {
+   "pos": [
+    860,
+    -90
+   ],
+   "settings": {}
+  },
+  "datasets": {
+   "pos": [
+    1075,
+    60
+   ],
+   "settings": {}
+  },
+  "evaluate": {
+   "pos": [
+    1075,
+    300
+   ],
+   "settings": {}
+  }
+ },
+ "links": [
+  [
+   "collect",
+   "prepare"
+  ],
+  [
+   "prepare",
+   "synthesize"
+  ],
+  [
+   "prepare",
+   "corpus"
+  ],
+  [
+   "corpus",
+   "graph"
+  ],
+  [
+   "corpus",
+   "index"
+  ],
+  [
+   "synthesize",
+   "benchmark"
+  ],
+  [
+   "graph",
+   "benchmark"
+  ],
+  [
+   "synthesize",
+   "datasets"
+  ],
+  [
+   "corpus",
+   "datasets"
+  ],
+  [
+   "graph",
+   "datasets"
+  ],
+  [
+   "index",
+   "datasets"
+  ],
+  [
+   "benchmark",
+   "datasets"
+  ],
+  [
+   "benchmark",
+   "evaluate"
+  ],
+  [
+   "index",
+   "evaluate"
+  ],
+  [
+   "graph",
+   "evaluate"
+  ]
+ ]
+}

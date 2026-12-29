@@ -1,0 +1,102 @@
+{
+  "_comment": "Every tunable value lives here. ~ and paths relative to the project root are accepted. gen_tool, kcbench and v054 are read only.",
+  "agent_profile": "config/agents/road.json",
+  "_agent_profile": "What the agent is and which data it uses. Its settings are laid over this file.",
+  "paths": {
+    "raw": "input_data/raw",
+    "docs": "input_data/docs",
+    "output": "output",
+    "answer_keys": "answer_keys",
+    "gen_tool": "~/project/gen_aec_syn_data",
+    "kcbench": "~/project/kcbench",
+    "v054": "~/project/train_data_v054/train_data"
+  },
+  "synthesis": {
+    "backend": "ollama",
+    "model": "qwen3:30b-a3b",
+    "ollama_url": "http://127.0.0.1:11437",
+    "parallel": 8,
+    "qa_per_chunk": 2,
+    "max_samples_per_doc": 30,
+    "datasets": "all"
+  },
+  "corpus": {
+    "max_chars": 900,
+    "min_chars": 40, "min_coverage": 0.5,
+    "v054": {
+      "categories": ["01_design_standards_kds", "02_specifications_kcs"],
+      "title_pattern": "도로|교량|비탈면|터널",
+      "title_exclude": "도로명|신청서|화장품|포장의 표시|포장에 대한|도로주행|복토|용기|시험채점|관리원증|시뮬|연구",
+      "superseded": {"비탈면 설계기준": "KDS 11 70 05", "구조물기초설계기준": "KDS 11 50 05", "콘크리트 구조기준": "KDS 14 20 00"}
+    }
+  },
+  "graph": {"backend": "falkordb", "host": "127.0.0.1", "port": 6390, "name": "aec_road"},
+  "retrieval": {"strategy": "hybrid", "top_k": 6, "max_per_clause": 2, "candidates": 40, "dense_weight": 0.3, "hops": 1, "embed_model": "bge-m3", "embed_url": "http://127.0.0.1:11437"},
+  "llm": {
+    "backend": "openai",
+    "base_url": "http://127.0.0.1:8000/v1",
+    "model": "qwen3.8-27b-nvfp4",
+    "api_key_env": "LLM_API_KEY",
+    "max_tokens": 1600,
+    "temperature": 0.0,
+    "timeout": 180,
+    "extra_body": {"chat_template_kwargs": {"enable_thinking": false}},
+    "max_concurrent": 1
+  },
+  "batch": {
+    "_comment": "Settings for bulk work (answer keys, evaluation). It runs on its own server, scripts/serve_batch.sh, because the server in llm is shared and heavy load has crashed it.",
+    "set": {"llm.base_url": "http://127.0.0.1:8010/v1", "llm.max_concurrent": 6, "vision.base_url": "http://127.0.0.1:11435"}, "workers": 6,
+    "server": {"script": "scripts/serve_batch.sh", "auto": true},
+    "_server": "auto: an evaluation starts the server when it is not running, and stops it afterwards."
+  },
+  "flows": {"folder": "config/flows", "settings": "config/flow_settings.json", "keep_runs": 20},
+  "vision": {
+    "_comment": "Reads photos, scans and drawings. Any backend from llm works.",
+    "backend": "ollama", "base_url": "http://127.0.0.1:11437", "model": "qwen3-vl:30b",
+    "think": true, "max_tokens": 3000, "temperature": 0.0, "timeout": 300, "num_ctx": 12288,
+    "max_long_edge": 1400, "max_upload_mb": 15, "max_pages": 3
+  },
+  "logging": {
+    "_comment": "Performance logs under output/logs. Question text is left out unless store_questions is true.",
+    "enabled": true, "store_questions": false
+  },
+  "agent": {
+    "_comment": "Switches used for before/after comparison. use_retrieval false is the model alone.",
+    "use_retrieval": true, "use_graph": true, "use_rules": true, "use_vision": true,
+    "max_sources": 10, "source_chars": 1100, "reference_limit": 3
+  },
+  "benchmark": {
+    "seed": 20261228,
+    "kcbench": {
+      "usecases": {
+        "uc1_safety": {"enabled": false}, "uc3_bim_site": {"enabled": false}, "uc5_incident": {"enabled": false},
+        "uc2_rebar_spec": {"categories": ["road", "bridge", "geotech", "tunnel"], "max_items_per_doc": 10, "target_items": 320},
+        "uc6_verdict_v2": {"sources": ["track2_sft.jsonl", "uc2_spec_threshold.jsonl"], "holdout_only": false}
+      }
+    }
+  },
+  "datasets": [
+    {"type": "finetune", "valid_share": 0.05, "exclude_benchmark_docs": true, "exclude_tasks": ["refusal"]},
+    {"type": "rag"},
+    {"type": "vector", "format": "npy"},
+    {"type": "graph"}
+  ],
+  "evaluation": {
+    "hit_k": 6,
+    "baseline": "rag_bm25",
+    "_systems": "set: settings to change. only: use cases to run, all when absent.",
+    "systems": {
+      "model_only": {"set": {"agent.use_retrieval": false, "agent.use_graph": false, "agent.use_rules": false}},
+      "rag_bm25": {"set": {"retrieval.strategy": "bm25", "agent.use_graph": false, "agent.use_rules": false}},
+      "rag_hybrid": {"set": {"retrieval.strategy": "hybrid", "agent.use_graph": false, "agent.use_rules": false}},
+      "agent": {"set": {}},
+      "agent_blind": {"set": {"agent.use_vision": false}, "only": ["uc_image_design", "uc_image_quality"]}
+    }
+  },
+  "web": {
+    "host": "0.0.0.0", "port": 5030,
+    "settings": "config/web.json",
+    "access": {"password_env": "AEC_PASSWORD", "required": false},
+    "_access": "A password in that variable (or .env) closes the web view to anyone without it. required: refuse to start when it is not set."
+  }
+}

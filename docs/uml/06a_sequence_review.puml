@@ -1,0 +1,26 @@
+@startuml
+!include _style.iuml
+hide footbox
+actor "사용자" as U
+participant "웹 서버" as W
+participant "Agent" as A
+participant "사진 판독 모델" as V
+participant "언어 모델" as L
+participant "EvidenceFinder" as E
+U -> W : 질문, 사진
+W -> A : run()
+opt 사진이 있는 경우
+  A -> V : 판독 요청
+  V --> A : 항목명, 값, 단위
+end
+A -> L : 조건과 값 추출
+L --> A : JSON
+A -> E : 조문 검색
+E --> A : 근거 조문, 참조 조문
+ref over A, L : 판정 단계
+A -> L : 답변 작성
+L --> A : 답변
+A -> A : 인용 번호, 숫자 확인
+A --> W : 단계별 결과
+W --> U : 판정표, 답변, 근거 조문
+@enduml

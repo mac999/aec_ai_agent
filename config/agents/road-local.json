@@ -1,0 +1,16 @@
+{
+ "extends": "config/agents/road-demo.json",
+ "_comment": "For debugging on one computer: every model on the Ollama server at 11434, tools and data from tools/, and pipeline runs allowed.",
+ "settings": {
+  "paths.gen_tool": "tools/gen_aec_syn_data",
+  "paths.kcbench": "tools/kcbench",
+  "paths.v054": "tools/train_data_v054/train_data",
+  "synthesis.ollama_url": "http://127.0.0.1:11434",
+  "llm.model": "qwen3:8b",
+  "batch.set": {"llm.max_concurrent": 2},
+  "batch.workers": 2,
+  "batch.server.auto": false,
+  "web.host": "127.0.0.1",
+  "web.flow.edit": true, "web.flow.run": true
+ }
+}

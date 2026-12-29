@@ -1,0 +1,20 @@
+@startuml
+!include _style.iuml
+hide footbox
+participant "Agent" as A
+participant "RuleChecker" as C
+participant "Ontology" as O
+participant "언어 모델" as L
+alt 규칙표에 있는 항목
+  A -> C : check(항목, 값, 단위, 조건)
+  C -> O : 해당 요구사항 조회
+  O --> C : 기준값, 적용 조건
+  C -> C : 단위 변환, 비교
+  C --> A : 판정, 사유, 부족한 조건
+else 규칙표에 없는 항목
+  A -> L : 근거 조문에서 기준값 추출
+  L --> A : 기준값, 단위, 인용문
+  A -> A : 인용문과 원문 대조
+  A -> A : 단위 변환, 비교
+end
+@enduml

@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="{{ view.language }}">
+<head>
+<title>{{ text.title }}</title>
+{% set setup = {"documents": documents, "model": model, "maxFiles": max_files} %}{% include "_head.html" %}
+</head>
+{% macro t(key) %}data-t="{{ key }}">{{ text[key] }}{% endmacro %}
+<body>
+<header>
+  <strong {{ t("title") }}</strong>
+  <nav role="tablist">
+    {% for tab in view.tabs %}<button role="tab" data-tab="{{ tab }}" aria-selected="false" {{ t("tab." ~ tab) }}</button>
+    {% endfor %}
+  </nav>
+  <span class="meta" id="meta"></span>
+  <button id="language" class="plain" data-t-title="language.switch"></button>
+  <button id="theme" class="plain"></button>
+</header>
+
+<main id="tab-chat" class="tab chat">
+  <section class="talk">
+    <div id="log" aria-live="polite">
+      <div class="empty" id="empty">
+        <h1 {{ t("empty.title") }}</h1>
+        <p {{ t("empty.text") }}</p>
+        <div class="samples">
+          {% for s in samples %}<button>{{ s }}</button>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+    <div class="split row" data-split="input" data-edge="end" tabindex="0" role="separator" aria-orientation="horizontal" data-t-title="split.hint" data-t-label="split.input"></div>
+    <div id="shots" class="shots" hidden></div>
+    <form id="ask">
+      <input type="file" id="file" accept="image/*,application/pdf" multiple hidden>
+      <button type="button" id="attach" class="side" data-t-title="attach.hint" {{ t("attach") }}</button>
+      <textarea id="q" maxlength="{{ view.limits.question_chars }}" data-t-placeholder="question.hint" data-t-label="question"></textarea>
+      <button id="send" {{ t("send") }}</button>
+    </form>
+    <p class="note" {{ t("note") }}</p>
+  </section>
+  <div class="split col" data-split="side" data-edge="end" tabindex="0" role="separator" aria-orientation="vertical" data-t-title="split.hint" data-t-label="split.side"></div>
+  <aside id="side">
+    <section class="pane grow"><h2 {{ t("sources") }}</h2><div id="sources" class="dim"></div></section>
+    <div class="split row" data-split="graph" data-edge="end" tabindex="0" role="separator" aria-orientation="horizontal" data-t-title="split.hint" data-t-label="split.graph"></div>
+    <section class="pane low"><h2 {{ t("graph") }}</h2><div id="graph" class="dim"></div></section>
+  </aside>
+</main>
+
+<main id="tab-search" class="tab page" hidden>
+  <form id="find"><input id="fq" data-t-placeholder="find.hint" data-t-label="tab.search"><button {{ t("find") }}</button></form>
+  <div id="found"></div>
+</main>
+<main id="tab-data" class="tab page" hidden><div id="data" class="dim" {{ t("loading") }}</div></main>
+<main id="tab-eval" class="tab page" hidden><div id="eval" class="dim" {{ t("loading") }}</div></main>
+<main id="tab-perf" class="tab page" hidden><div id="perf" class="dim" {{ t("loading") }}</div></main>
+<main id="tab-flow" class="tab flow" hidden>
+  <div class="flowbar">
+    <select id="flow-pick" data-t-label="flow.which"></select>
+    <button id="flow-save" class="plain" {{ t("flow.save") }}</button><button id="flow-saveas" class="plain" {{ t("flow.saveas") }}</button>
+    <button id="flow-load" class="plain" {{ t("flow.load") }}</button><button id="flow-export" class="plain" {{ t("flow.export") }}</button>
+    <button id="flow-delete" class="plain" {{ t("flow.delete") }}</button><button id="flow-fit" class="plain" {{ t("flow.fit") }}</button>
+    <input type="file" id="flow-file" accept=".json,application/json" hidden>
+    <span class="grow"></span>
+    <button id="flow-one" class="plain" {{ t("flow.run_one") }}</button><button id="flow-stop" class="plain" {{ t("flow.stop") }}</button><button id="flow-run" class="go" {{ t("flow.run") }}</button>
+  </div>
+  <form id="flow-naming" class="flowbar" hidden><input data-t-placeholder="flow.name_hint" data-t-label="flow.name_hint" maxlength="40"><button {{ t("flow.save") }}</button><button type="button" class="side" data-no {{ t("flow.cancel") }}</button></form>
+  <div class="flowline" aria-live="polite"><span id="flow-state"></span><span id="flow-note"></span></div>
+  <div class="flowwork">
+    <div id="flow-palette"></div>
+    <div class="board"><canvas id="flow-canvas" tabindex="0" data-t-label="flow.canvas"></canvas></div>
+    <div class="split col" data-split="flowside" data-edge="end" tabindex="0" role="separator" aria-orientation="vertical" data-t-title="split.hint" data-t-label="split.flowside"></div>
+    <div id="flow-side"></div>
+  </div>
+  <div class="split row" data-split="flowlog" data-edge="end" tabindex="0" role="separator" aria-orientation="horizontal" data-t-title="split.hint" data-t-label="split.flowlog"></div>
+  <pre id="flow-log" tabindex="0"></pre>
+</main>
+<script src="{{ url_for('static', filename='vendor/litegraph/litegraph.core.min.js') }}"></script>
+{% for f in ("common", "parts", "chat", "search", "data", "graph", "map", "evaluation", "metrics", "flow", "main") %}<script src="{{ url_for('static', filename='js/' ~ f ~ '.js') }}"></script>
+{% endfor %}
+</body>
+</html>

@@ -1,0 +1,41 @@
+!pragma layout smetana
+skinparam dpi 220
+skinparam defaultFontName Noto Sans CJK KR
+skinparam defaultFontSize 13
+skinparam shadowing false
+skinparam backgroundColor white
+skinparam ArrowColor #44524A
+skinparam ArrowFontSize 12
+skinparam classAttributeIconSize 0
+hide empty members
+skinparam {
+  PackageBorderColor #8A978F
+  PackageBackgroundColor #F6F8F6
+  PackageFontColor #1F6B4A
+  ClassBorderColor #1F6B4A
+  ClassBackgroundColor #FFFFFF
+  ClassHeaderBackgroundColor #E4EFE9
+  ComponentBorderColor #1F6B4A
+  ComponentBackgroundColor #E4EFE9
+  InterfaceBorderColor #1F6B4A
+  InterfaceBackgroundColor #FFFFFF
+  DatabaseBorderColor #44524A
+  DatabaseBackgroundColor #FFF3DC
+  NodeBorderColor #44524A
+  NodeBackgroundColor #F6F8F6
+  FileBackgroundColor #FFF3DC
+  FileBorderColor #44524A
+  ActorBorderColor #1F6B4A
+  ActorBackgroundColor #E4EFE9
+  UsecaseBorderColor #1F6B4A
+  UsecaseBackgroundColor #E4EFE9
+  RectangleBorderColor #8A978F
+  RectangleBackgroundColor #F6F8F6
+  ParticipantBorderColor #1F6B4A
+  ParticipantBackgroundColor #E4EFE9
+  SequenceLifeLineBorderColor #8A978F
+  SequenceGroupBorderColor #8A978F
+  SequenceGroupBackgroundColor #E4EFE9
+  NoteBackgroundColor #FFF3DC
+  NoteBorderColor #C9A24A
+}

@@ -1,0 +1,5 @@
+{
+  "id": "uc_cross_reference", "title": "참조 조문을 따라가야 답할 수 있는 질문",
+  "builder": "cross_reference", "grader": "numeric",
+  "params": {"max_items": 40}
+}

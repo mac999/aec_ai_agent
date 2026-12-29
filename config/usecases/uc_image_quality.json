@@ -1,0 +1,5 @@
+{
+  "id": "uc_image_quality", "title": "사진 질의: 품질 확인 성과표 판정", "after": ["uc_spec_limit", "uc_spec_verdict"],
+  "builder": "image_sheet", "grader": "verdict",
+  "params": {"source": "uc_spec_verdict", "max_items": 40}
+}

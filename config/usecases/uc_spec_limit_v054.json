@@ -1,0 +1,5 @@
+{
+  "id": "uc_spec_limit_v054", "title": "KDS/KCS 수치 기준 (kcbench v0.5.4 정답지)",
+  "builder": "kcbench", "grader": "numeric",
+  "params": {"origin": "published", "key_dir": "ground_truth_v054", "file": "uc2_spec_threshold.jsonl"}
+}

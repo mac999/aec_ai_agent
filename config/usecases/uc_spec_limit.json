@@ -1,0 +1,5 @@
+{
+  "id": "uc_spec_limit", "title": "KDS/KCS 수치 기준 (kcbench uc2 방식, 신규 문서)",
+  "builder": "kcbench", "grader": "numeric",
+  "params": {"origin": "mined", "file": "uc2_spec_threshold.jsonl"}
+}

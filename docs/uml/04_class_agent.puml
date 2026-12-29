@@ -1,0 +1,64 @@
+@startuml
+!include _style.iuml
+class Agent {
+  +run(question, context, images)
+  -_look() : 사진 판독
+  -_understand() : 질문 해석
+  -_search() : 조문 검색
+  -_check() : 판정
+  -_answer() : 답변 작성
+  -_verify() : 인용 확인
+}
+class QuestionParser {
+  +rules(question)
+  +merge(question, parsed, model)
+}
+class RuleChecker {
+  +candidates(property, facts)
+  +check(property, value, unit, facts) : Verdict
+}
+class Ontology {
+  +requirements : Requirement[]
+  +label(key)
+  +describe(conditions)
+}
+class Verdict {
+  verdict
+  reason
+  clause
+  missing
+}
+class EvidenceFinder {
+  +search(query)
+  +clause(title, no)
+  +expand(hits) : 참조 조문
+}
+class ImageReader {
+  +read(images, question)
+}
+abstract class ChatModel {
+  +stream(messages)
+  +json(messages)
+}
+class OpenAIChat
+class OllamaChat
+abstract class Retriever {
+  +search(query, k)
+}
+abstract class GraphStore {
+  +neighbours(ids, rels)
+}
+Agent *-- QuestionParser
+Agent *-- RuleChecker
+Agent *-- EvidenceFinder
+Agent *-- ImageReader
+Agent o-- ChatModel
+QuestionParser --> Ontology
+RuleChecker --> Ontology
+RuleChecker ..> Verdict
+ImageReader o-- ChatModel
+EvidenceFinder o-- Retriever
+EvidenceFinder o-- GraphStore
+ChatModel <|-- OpenAIChat
+ChatModel <|-- OllamaChat
+@enduml

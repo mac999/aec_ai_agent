@@ -1,0 +1,44 @@
+@startuml
+!include _style.iuml
+package "표현 계층 (web)" as WEB {
+  rectangle "templates, static/js" as V
+  rectangle "routes" as R
+  rectangle "services, conversation, language" as S
+}
+package "조회 계층" {
+  rectangle "queries" as Q
+}
+package "에이전트 계층" as AG {
+  rectangle "agent" as A
+  rectangle "checker, ontology" as C
+  rectangle "retrieval" as RT
+  rectangle "llm, vision" as L
+}
+package "데이터 계층" as DL {
+  rectangle "pipeline" as P
+  rectangle "collectors, adapters" as CO
+  rectangle "exporters" as E
+  rectangle "usecases, evaluation" as UE
+  rectangle "graph" as G
+}
+package "공통" {
+  rectangle "config, registry, telemetry" as CM
+}
+V ..> R : HTTP
+R ..> S
+S ..> Q
+S ..> A
+Q ..> P
+Q ..> UE
+A ..> C
+A ..> RT
+A ..> L
+A ..> G
+P ..> CO
+P ..> E
+P ..> UE
+P ..> G
+UE ..> A
+A ..> CM
+P ..> CM
+@enduml

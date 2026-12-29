@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="{{ view.language }}">
+<head>
+<title>{{ doc.title }} {{ doc.clause }}</title>
+{% set setup = {"doc": {"id": doc.doc_id, "title": doc.title, "clause": doc.clause, "text": doc.text, "chunk": doc.id, "page_numbers": doc.page_numbers, "provenance": doc.provenance}, "pages": pages, "number": number} %}{% include "_head.html" %}
+</head>
+<body>
+<header>
+  <strong class="cut">{{ doc.title }}</strong><span class="dim now">{{ doc.clause }} {{ doc.clause_title }}</span>
+  <span class="meta">{% if doc.published %}{{ doc.published }}{% endif %}</span><span class="meta" id="source"></span>
+  {% if links.url %}<a href="{{ links.url }}" target="_blank" rel="noopener" data-t="{{ 'link.exact' if links.exact else 'link.page' }}"></a>{% endif %}
+  {% if has_file %}<a href="/original?id={{ doc.doc_id|urlencode }}{% if pages %}#page={{ number }}{% endif %}" id="file" data-t="link.file" {% if pages %}target="_blank"{% endif %}></a>{% endif %}
+  <button id="language" class="plain" data-t-title="language.switch"></button><button id="theme" class="plain"></button>
+</header>
+{% if pages %}<main class="pdfview">
+<div class="pager"><button class="plain" data-step="-1" data-t="page.prev"></button><label><input id="number" type="number" min="1" max="{{ pages }}" value="{{ number }}" data-t-label="page.number"> / {{ pages }}</label><button class="plain" data-step="1" data-t="page.next"></button></div>
+<div class="sheet"><img id="sheet" alt=""></div></main>
+{% else %}<main class="doc"><nav id="toc"></nav>
+<div class="split col" data-split="toc" data-edge="start" tabindex="0" role="separator" aria-orientation="vertical" data-t-title="split.hint" data-t-label="split.toc"></div>
+<article id="text" lang="ko"><p class="dim" data-t="loading"></p></article></main>{% endif %}
+{% for f in ("common", "parts", "document") %}<script src="{{ url_for('static', filename='js/' ~ f ~ '.js') }}"></script>
+{% endfor %}</body>
+</html>

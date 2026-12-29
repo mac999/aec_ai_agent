@@ -1,0 +1,76 @@
+{
+ "_comment": "Everything the web view shows or limits. An agent profile can change any of it, e.g. \"web.limits.page_size\": 50.",
+ "language": "ko",
+ "theme": "auto",
+ "_theme": "auto, light or dark on the first visit. Each reader's own choice is kept in the browser.",
+ "tabs": ["chat", "search", "data", "eval", "perf", "flow"],
+ "_tabs": "Shown in this order; the first one opens. Leave one out to hide it.",
+ "panels": {
+  "_comment": "Pixels. size: at first, min: smallest, keep: what the other side keeps.",
+  "side": {"size": 380, "min": 240, "keep": 380},
+  "graph": {"size": 260, "min": 90, "keep": 120},
+  "input": {"size": 70, "min": 46, "keep": 180},
+  "toc": {"size": 300, "min": 160, "keep": 380},
+  "flowside": {"size": 340, "min": 240, "keep": 420},
+  "flowlog": {"size": 170, "min": 60, "keep": 240}
+ },
+ "font": "\"Pretendard\",\"Noto Sans KR\",\"Noto Sans CJK KR\",system-ui,sans-serif",
+ "colors": {
+  "light": {"bg": "#f6f7f5", "panel": "#fff", "soft": "#edf0ec", "line": "#d8ddd6", "fg": "#1a211c", "fg2": "#566159", "accent": "#1f6b4a", "on": "#fff", "good": "#1b7a45", "warn": "#96620a", "bad": "#b5342c", "unk": "#5b6472"},
+  "dark": {"bg": "#121613", "panel": "#1a201c", "soft": "#232a25", "line": "#343d36", "fg": "#e7ece8", "fg2": "#9faba2", "accent": "#5fc191", "on": "#0c1410", "good": "#5fcb8c", "warn": "#e0b050", "bad": "#f0837a", "unk": "#a9b3c0"}
+ },
+ "verdict_styles": {"적합": "ok", "조건부 적합": "cond", "부적합": "bad", "판단 불가": "unk"},
+ "photo_question": "사진에 적힌 값이 기준에 맞는지 검토해 줘.",
+ "source_line": [
+  ["src.issuer", "provenance.issuing_body", "provenance.source_org"],
+  ["src.number", "provenance.document_no"],
+  ["src.edition", "provenance.revision_label"],
+  ["src.pages", "page_numbers"]
+ ],
+ "_source_line": "Shown under a source: [text key, field, field to use when the first is empty]. Empty ones are left out.",
+ "limits": {
+  "question_chars": 2000, "query_chars": 200, "search_results": 15,
+  "page_size": 20, "page_size_max": 50, "review_page_size": 25,
+  "summary_chars": 200, "step_detail_chars": 120, "keep_alive_seconds": 20
+ },
+ "cache": {"dataset_files": 24, "documents": 16, "pages": 40},
+ "document": {"page_dpi": 150},
+ "metrics": {"requests": 500, "recent": 20, "stages": 12, "evaluations": 10, "skip_sources": "eval"},
+ "evaluation": {"main_system": "agent", "significance": 0.05},
+ "references": {
+  "_comment": "The small picture beside an answer.",
+  "relation": "REFERS_TO", "clauses": 6, "fetched": 40, "drawn": 14
+ },
+ "flow": {"edit": true, "run": true, "poll_ms": 1000, "log_lines": 3000},
+ "_flow": "edit: anyone who can open the page may save flows. run: may run and stop them. Turn both off where the page is public.",
+ "vectors": {"results": 20, "preview": 8},
+ "map": {
+  "hops": 2, "max_hops": 3, "neighbours": 8, "neighbour_options": [4, 8, 15, 30], "max_neighbours": 60, "max_nodes": 220,
+  "start_types": ["Norm", "Clause", "Property"], "start_results": 8,
+  "_nodes": "shape: square, circle, diamond or triangle. Types not listed are drawn as grey circles.",
+  "nodes": {
+   "Norm": {"shape": "square", "size": 15, "light": "#4b5750", "dark": "#b9c4bc"},
+   "Clause": {"shape": "circle", "size": 11, "light": "#257de0", "dark": "#338ced"},
+   "Limit": {"shape": "circle", "size": 6, "light": "#f2a600", "dark": "#d28e05"},
+   "Requirement": {"shape": "diamond", "size": 9, "light": "#ee7fac", "dark": "#e24d8b"},
+   "Property": {"shape": "triangle", "size": 11, "light": "#008a17", "dark": "#0aac23"}
+  }
+ },
+ "datasets": {
+  "first_file": {"finetune": "train_star"},
+  "_count_files": "Count in the manifest -> file that holds it, where the names differ. null: a count with nothing to open.",
+  "count_files": {"rag": {"passages": "passages"}, "vector": {"vectors": "payload", "dimension": null}, "graph": {"nodes": null, "edges": null, "files": null}},
+  "passage_mark": "[조문]",
+  "_fields": "File name without train_/valid_ -> [label, path in the record, look]. Look: plain, long (folded), good, bad, data.",
+  "fields": {
+   "sft": [["question", "instruction", "plain"], ["answer", "output.answer", "good"], ["evidence", "output.evidence", "data"], ["context", "input.context", "long"]],
+   "star": [["question", "instruction", "plain"], ["answer", "output.answer", "good"], ["verification", "output.verification", "data"], ["verification", "verification", "data"], ["evidence", "output.evidence", "data"], ["context", "input.context", "long"]],
+   "dpo": [["prompt", "prompt", "long"], ["chosen", "chosen", "good"], ["rejected", "rejected", "bad"], ["reason", "rejection_kind", "plain"]],
+   "rlvr": [["question", "prompt", "plain"], ["reference", "reference_answer", "good"], ["verifiers", "verifiers", "data"], ["reward", "reward", "data"], ["context", "source", "long"]],
+   "dapt": [["text", "text", "plain"]],
+   "passages": [["text", "text", "plain"], ["provenance", "provenance", "data"], ["pages", "page_numbers", "data"], ["source_id", "source_id", "plain"]],
+   "payload": [["text", "text", "plain"], ["provenance", "provenance", "data"], ["pages", "page_numbers", "data"], ["source_id", "source_id", "plain"]],
+   "points": [["text", "payload.text", "plain"], ["provenance", "payload.provenance", "data"], ["pages", "payload.page_numbers", "data"], ["source_id", "payload.source_id", "plain"]]
+  }
+ }
+}

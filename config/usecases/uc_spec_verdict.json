@@ -1,0 +1,5 @@
+{
+  "id": "uc_spec_verdict", "title": "KDS/KCS 시공·설계값 적합 판정", "after": ["uc_spec_limit"],
+  "builder": "verdict_from_limits", "grader": "verdict",
+  "params": {"source": "uc_spec_limit"}
+}

@@ -1,0 +1,33 @@
+@startuml
+!include _style.iuml
+left to right direction
+actor "설계·시공 검토자" as U
+actor "데이터 관리자" as D
+actor "시스템 운영자" as O
+rectangle "기준 검토 AI 에이전트" {
+  usecase "설계·시공값 적합 판정" as UC1
+  usecase "사진·PDF 질의" as UC2
+  usecase "기준 조문 검색" as UC3
+  usecase "근거 조문 원문 조회" as UC4
+  usecase "학습·검색 데이터 조회" as UC5
+  usecase "그래프 탐색" as UC6
+  usecase "정답지·답변 대조" as UC7
+  usecase "데이터 파이프라인 실행" as UC8
+  usecase "성능 평가" as UC9
+  usecase "측정 로그 조회" as UC10
+  usecase "에이전트 설정 변경" as UC11
+}
+U --> UC1
+U --> UC3
+UC2 .> UC1 : <<extend>>
+UC1 ..> UC4 : <<include>>
+UC3 ..> UC4 : <<include>>
+D --> UC5
+D --> UC6
+D --> UC7
+D --> UC8
+O --> UC8
+O --> UC9
+O --> UC10
+O --> UC11
+@enduml

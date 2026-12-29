@@ -1,0 +1,28 @@
+@startuml
+!include _style.iuml
+node "사용자 PC" as PC {
+  component "웹 브라우저" as B
+}
+node "애플리케이션 서버 (Linux)" as SV {
+  component "run.py web\n:5030" as W
+  component "run.py pipeline" as P
+  node "Docker" {
+    database "FalkorDB\n:6390" as F
+  }
+  node "GPU" {
+    component "vLLM :8000\n질의 응답용" as V1
+    component "vLLM :8010\n평가용 (필요 시 기동)" as V2
+    component "Ollama :11437\n사진 판독, 임베딩" as O
+  }
+  file "output/, input_data/,\nanswer_keys/" as FS
+}
+B --> W : HTTP
+W --> F
+W --> V1
+W --> O
+W --> FS
+P --> F
+P --> FS
+P --> O
+P --> V2 : 성능 평가
+@enduml

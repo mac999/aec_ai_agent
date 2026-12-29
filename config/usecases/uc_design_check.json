@@ -1,0 +1,5 @@
+{
+  "id": "uc_design_check", "title": "도로 선형·횡단 설계값 적합 판정",
+  "builder": "rule_table", "grader": "verdict",
+  "params": {"mode": "verdict", "per_property": 5}
+}

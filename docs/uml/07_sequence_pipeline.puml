@@ -1,0 +1,24 @@
+@startuml
+!include _style.iuml
+hide footbox
+actor "운영자" as O
+participant "Pipeline" as P
+participant "Stage" as S
+participant "state.json" as J
+participant "PerfLog" as L
+O -> P : run.py pipeline
+loop 단계별 (수집 ~ 성능 평가, 9단계)
+  P -> S : fingerprint()
+  S --> P : 설정, 소스, 이전 단계의 지문
+  P -> J : 저장된 지문 조회
+  alt 지문이 같고 산출물이 있음
+    P -> P : 건너뜀
+  else 지문이 다름
+    P -> S : run()
+    S --> P : 처리 건수
+    P -> J : 지문, 건수, 완료 시각 저장
+    P -> L : 소요 시간 기록
+  end
+end
+P --> O : 완료
+@enduml

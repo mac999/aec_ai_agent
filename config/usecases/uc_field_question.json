@@ -1,0 +1,5 @@
+{
+  "id": "uc_field_question", "title": "현장 말투 질문 (문서명 없음)", "after": ["uc_spec_limit"],
+  "builder": "paraphrase", "grader": "numeric",
+  "params": {"source": "uc_spec_limit", "max_items": 80}
+}

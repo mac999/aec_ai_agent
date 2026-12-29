@@ -1,0 +1,36 @@
+@startuml
+!include _style.iuml
+left to right direction
+actor "사용자" as U
+component "웹 브라우저" as B
+node "애플리케이션 서버" {
+  component "웹 서버\n(Flask)" as W
+  component "에이전트\n(LangGraph)" as A
+  component "데이터 파이프라인" as P
+}
+node "모델 서버" {
+  component "언어 모델\n(vLLM, Qwen3.8 27B)" as LLM
+  component "사진 판독 모델\n(Ollama, Qwen3-VL 30B)" as VL
+  component "임베딩 모델\n(Ollama, bge-m3)" as EM
+}
+database "그래프 DB\n(FalkorDB)" as G
+database "검색 색인\n(BM25, 벡터)" as I
+file "설정 파일\n(JSON)" as CF
+file "정답지, 데이터셋" as DS
+cloud "법제처, 국토교통부" as SRC
+U --> B
+B --> W : HTTP, SSE
+W --> A
+W --> DS
+A --> LLM
+A --> VL
+A --> EM
+A --> I
+A --> G
+P --> SRC : 원문 수집
+P --> G
+P --> I
+P --> DS
+CF --> W
+CF --> P
+@enduml

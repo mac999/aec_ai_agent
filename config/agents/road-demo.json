@@ -1,0 +1,13 @@
+{
+ "extends": "config/agents/road.json",
+ "_comment": "The road agent on one 48 GB GPU, open to the internet: every model on one Ollama server, no password unless AEC_PASSWORD is set, and no saving or running of pipelines.",
+ "settings": {
+  "llm.backend": "ollama", "llm.base_url": "http://127.0.0.1:11434", "llm.model": "qwen3.8:27b-mtp-q4_K_M",
+  "llm.num_ctx": 12288, "llm.max_concurrent": 2,
+  "vision.base_url": "http://127.0.0.1:11434",
+  "retrieval.embed_url": "http://127.0.0.1:11434",
+  "paths.gen_tool": "tools/gen_aec_syn_data",
+  "web.access": {"password_env": "AEC_PASSWORD", "required": false},
+  "web.flow.edit": false, "web.flow.run": false
+ }
+}

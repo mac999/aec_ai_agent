@@ -1,0 +1,12 @@
+{# Shared by every page: settings for the scripts, and colours from config/web.json. #}
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<script type="application/json" id="setup">{{ dict(setup, packs=packs, view=view)|tojson }}</script>
+<script src="{{ url_for('static', filename='js/ui.js') }}"></script>
+<style>
+{% for mode, selector in (("light", ":root"), ("dark", ":root[data-theme=dark]")) -%}
+{{ selector }}{color-scheme:{{ mode }};{% for k, v in view.colors[mode].items() %}--{{ k }}:{{ v }};{% endfor %}{% for k, v in view.map.nodes.items() %}--n-{{ k }}:{{ v[mode] }};{% endfor %}}
+{% endfor -%}
+{% for k in view.map.nodes %}.t-{{ k }}{--n:var(--n-{{ k }})}{% endfor %}
+body{font-family:{{ view.font|safe }}}
+</style>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">

@@ -1,0 +1,5 @@
+{
+  "id": "uc_design_limit", "title": "도로 구조 규칙 기준값 조회",
+  "builder": "rule_table", "grader": "numeric",
+  "params": {"mode": "lookup", "per_property": 4}
+}

@@ -1,0 +1,11 @@
+falkordb
+flask
+langgraph
+numpy
+pillow
+pyhwp
+pymupdf
+pytest
+requests
+scipy
+six

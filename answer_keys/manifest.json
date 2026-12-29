@@ -1,0 +1,127 @@
+{
+ "uc_cross_reference": {
+  "title": "참조 조문을 따라가야 답할 수 있는 질문",
+  "items": 15,
+  "recipe": {
+   "builder": "cross_reference",
+   "grader": "numeric",
+   "params": {
+    "max_items": 40
+   }
+  },
+  "sha256": "68379085dc0cde48107878eb4712e8b8a01dc78ff3631c2dfbfc024f2bbd448b",
+  "built_at": "2026-12-28"
+ },
+ "uc_design_check": {
+  "title": "도로 선형·횡단 설계값 적합 판정",
+  "items": 93,
+  "recipe": {
+   "builder": "rule_table",
+   "grader": "verdict",
+   "params": {
+    "mode": "verdict",
+    "per_property": 5
+   }
+  },
+  "sha256": "2e53bc8e6b3c5296fd991384197e9e9a384368e66943fa682782d6f7fe276a23",
+  "built_at": "2026-12-28"
+ },
+ "uc_design_limit": {
+  "title": "도로 구조 규칙 기준값 조회",
+  "items": 76,
+  "recipe": {
+   "builder": "rule_table",
+   "grader": "numeric",
+   "params": {
+    "mode": "lookup",
+    "per_property": 4
+   }
+  },
+  "sha256": "e0eb4f5679e2fb9362637fcbc9c00b3e4990e80a88cc6f70fdc9a698b0fd565d",
+  "built_at": "2026-12-28"
+ },
+ "uc_spec_limit": {
+  "title": "KDS/KCS 수치 기준 (kcbench uc2 방식, 신규 문서)",
+  "items": 129,
+  "recipe": {
+   "builder": "kcbench",
+   "grader": "numeric",
+   "params": {
+    "origin": "mined",
+    "file": "uc2_spec_threshold.jsonl"
+   }
+  },
+  "sha256": "e987ef587e7e4832ce0e01b90d8de8199d244078cbabd24dd64e10f7de26bc69",
+  "built_at": "2026-12-28"
+ },
+ "uc_spec_limit_v054": {
+  "title": "KDS/KCS 수치 기준 (kcbench v0.5.4 정답지)",
+  "items": 81,
+  "recipe": {
+   "builder": "kcbench",
+   "grader": "numeric",
+   "params": {
+    "origin": "published",
+    "key_dir": "ground_truth_v054",
+    "file": "uc2_spec_threshold.jsonl"
+   }
+  },
+  "sha256": "6915c7b859541164ad0a1f126456dc6382aa4ae7668366be287d66d83bfe842e",
+  "built_at": "2026-12-28"
+ },
+ "uc_image_design": {
+  "title": "사진 질의: 도로 설계 조건표 판정",
+  "items": 40,
+  "recipe": {
+   "builder": "image_sheet",
+   "grader": "verdict",
+   "params": {
+    "source": "uc_design_check",
+    "max_items": 40
+   }
+  },
+  "sha256": "3bbcea1c3d86334b5d02fa70f8f0a78f0752df7adc5ddb844d6682af154d93d2",
+  "built_at": "2026-12-28"
+ },
+ "uc_field_question": {
+  "title": "현장 말투 질문 (문서명 없음)",
+  "items": 80,
+  "recipe": {
+   "builder": "paraphrase",
+   "grader": "numeric",
+   "params": {
+    "source": "uc_spec_limit",
+    "max_items": 80
+   }
+  },
+  "sha256": "8d568b0f76cbc728daaf31cf56babe16804be65ad8d921020935b2fe3a6b13da",
+  "built_at": "2026-12-28"
+ },
+ "uc_spec_verdict": {
+  "title": "KDS/KCS 시공·설계값 적합 판정",
+  "items": 124,
+  "recipe": {
+   "builder": "verdict_from_limits",
+   "grader": "verdict",
+   "params": {
+    "source": "uc_spec_limit"
+   }
+  },
+  "sha256": "6bae55dfa2e440bedd7290c245bbe731eafe96e23d51747e199e6f6abe790d22",
+  "built_at": "2026-12-28"
+ },
+ "uc_image_quality": {
+  "title": "사진 질의: 품질 확인 성과표 판정",
+  "items": 40,
+  "recipe": {
+   "builder": "image_sheet",
+   "grader": "verdict",
+   "params": {
+    "source": "uc_spec_verdict",
+    "max_items": 40
+   }
+  },
+  "sha256": "11fcfa7665da65d287b413475814413fd3760fa5888e621d82deee4566a4fdfd",
+  "built_at": "2026-12-28"
+ }
+}

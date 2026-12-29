@@ -1,0 +1,5 @@
+{
+  "id": "uc_image_design", "title": "사진 질의: 도로 설계 조건표 판정", "after": ["uc_design_check"],
+  "builder": "image_sheet", "grader": "verdict",
+  "params": {"source": "uc_design_check", "max_items": 40}
+}
