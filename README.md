@@ -54,6 +54,21 @@ part of the pipeline with `--only corpus,graph`, or redo it with `--force`.
 | `config/usecases/*.json` | one use case each: item builder, grader, parameters |
 | `.env` | keys: `KCSC_API_KEY` (KCSC open API), `LLM_API_KEY` (hosted model) |
 
+## Data
+
+| Step | Amount |
+|---|---|
+| Sources | 12 public sources of the Ministry of Land, Infrastructure and Transport and the national law service: 47 files, 53 MB |
+| Collected standards | 102 documents: geotechnical 61, tunnel 25, road 12, bridge 4 |
+| Added from the v0.5.4 corpus | 138 documents, 5 of them superseded |
+| Corpus | 240 documents, 13,156 passages, 7.6 million characters |
+| Used in search | 235 current documents, 11,735 passages, each with a 1,024-dimension vector |
+| Graph | 19,634 nodes (12,042 clauses, 6,193 limits, 1,019 standards) and 23,918 relations |
+| Fine-tuning rows | 5,897 in five datasets; 49 documents held out |
+| Answer keys | 678 questions in 9 use cases, 80 of them with a photo |
+
+![Passages by field and fine-tuning rows](docs/images/data.png)
+
 ## Datasets
 
 `output/datasets/` has one folder per purpose:
@@ -95,6 +110,24 @@ bash /workspace/aec/run.sh              # in a pod set up without an image: star
 ```
 
 Set `AEC_PASSWORD` (12 characters or more) before starting to require a password.
+
+## Performance
+
+Accuracy on the 678 frozen questions. The agent is right on 91.4 %, plain BM25 search on 85.1 %
+(p < 0.05) and the model without any source on 27.4 %.
+
+![Accuracy by system and use case](docs/images/evaluation.png)
+
+A missing orange dot is hidden under the blue one, at the same value. Most of the gain is in the
+design checks, on text and on photos. The agent is not better than plain search on `spec_limit`
+and `spec_verdict`, and `cross_reference` is still weak: 4 of 15.
+
+With the smaller Q4 model of the demo server the agent reached 92.3 %, no significant difference.
+
+![Median response time](docs/images/latency.png)
+
+Times are from the evaluation run, six questions at a time. Reading the photo takes most of a photo question.
+`python docs/charts.py` draws the data and time charts again (needs `matplotlib`).
 
 ## Check by topic
 
@@ -153,11 +186,6 @@ reached its output limit (`vision.max_tokens`), and was read correctly when aske
 writes `output/evaluation/report.md` with a paired significance test. To rebuild
 a key on purpose, delete its file in `answer_keys/`.
 
-Accuracy on the 678 frozen questions (agent vs. `rag_bm25`: p < 0.05). A missing
-orange dot is hidden under the blue one, at the same value.
-
-![Accuracy by system and use case](docs/images/evaluation.png)
-
 Bulk work goes to a separate model server so a shared one is left alone:
 
 ```bash
@@ -210,6 +238,15 @@ web view shows them under 측정 로그. Question text is left out unless
 here. Nothing is written to them.
 
 See `docs/requirements.md` and `docs/architecture.md`.
+
+## Revision history
+
+| Version | Date | Changes |
+|---|---|---|
+| 0.4 | 2026-12-30 | `run.sh` for Ubuntu, `road-win` profile for one 8 GB GPU, check by topic, data and performance charts, MIT license |
+| 0.3 | 2026-12-29 | First version on GitHub. Runs on Windows with `run.bat`; `road-local` profile for one computer |
+| 0.2 | 2026-12-29 | Pipeline page to edit and run flows, source fields in the corpus and datasets, demo server |
+| 0.1 | 2026-12-28 | Agent with search, graph and rule tables; photo input; data pipeline; answer keys and evaluation; web view |
 
 ## License
 
