@@ -8,6 +8,17 @@ Numbers are compared in code. The language model reads the question, points at
 the passage that holds a limit, and writes the explanation. A limit it names is
 used only if the quoted text is found verbatim in that passage.
 
+![Review of a design value](docs/presentation/images/01_review.png)
+
+| | |
+|---|---|
+| ![Photo of a sheet](docs/presentation/images/02_photo.png) | ![Source clause](docs/presentation/images/04_document.png) |
+| A photographed sheet, judged value by value | The cited clause, opened at its place |
+| ![Graph](docs/presentation/images/09_graph.png) | ![Answer keys](docs/presentation/images/10_eval.png) |
+| Clauses, norms and limits as a graph | Answer keys and every system's answers |
+| ![Datasets](docs/presentation/images/06_dataset.png) | ![English, dark](docs/presentation/images/12_dark_en.png) |
+| Datasets for fine-tuning, RAG, vectors and graph | English and dark mode |
+
 ## Quick start
 
 ```bash
@@ -17,6 +28,7 @@ docker run -d --name aec-falkordb --restart unless-stopped \
 
 python run.py pipeline      # collect, build datasets, graph, index, answer keys, scores
 python run.py web           # http://127.0.0.1:5030
+./run.sh                    # the same, after checking the model servers; ./run.sh ask "..." and so on
 python run.py ask "설계속도 80km/h 주간선도로 평지, 종단경사 6% 적합해?"
 python run.py ask "이 표가 기준에 맞아?" --image sheet.jpg    # photo, scan or PDF
 python run.py metrics                                    # latency and token summary
@@ -97,6 +109,11 @@ Set `AEC_PASSWORD` (12 characters or more) before starting to require a password
 writes `output/evaluation/report.md` with a paired significance test. To rebuild
 a key on purpose, delete its file in `answer_keys/`.
 
+Accuracy on the 678 frozen questions (agent vs. `rag_bm25`: p < 0.05). A missing
+orange dot is hidden under the blue one, at the same value.
+
+![Accuracy by system and use case](docs/images/evaluation.png)
+
 Bulk work goes to a separate model server so a shared one is left alone:
 
 ```bash
@@ -149,3 +166,7 @@ web view shows them under 측정 로그. Question text is left out unless
 here. Nothing is written to them.
 
 See `docs/requirements.md` and `docs/architecture.md`.
+
+## License
+
+MIT. See `LICENSE`.

@@ -31,8 +31,8 @@ python run.py --agent road-local ask "설계속도 80km/h 주간선도로 평지
 python -m pytest -q                         # needs no models, no Docker
 ```
 
-On Windows, `run.bat` makes `.venv` on first use and runs everything with UTF-8 and `--agent road-local`
-(`AEC_AGENT` changes it):
+On Windows (one 8 GB GPU), `run.bat` uses the conda env `venv_lmm` if there is one, else makes `.venv`, and runs
+everything with UTF-8 and `--agent road-win` (`qwen3:8b` on Ollama at 11434; `AEC_AGENT` and `AEC_PYTHON` change them):
 
 ```bat
 run.bat                     :: web view

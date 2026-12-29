@@ -1,0 +1,7 @@
+{
+ "extends": "config/agents/road-local.json",
+ "_comment": "Windows with one 8 GB GPU, started by run.bat: a small chat model on the Ollama server at 11434. Accuracy was not measured with it.",
+ "settings": {
+  "llm.model": "qwen3:8b"
+ }
+}

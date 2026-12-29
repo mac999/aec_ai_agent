@@ -6,7 +6,6 @@
   "paths.kcbench": "tools/kcbench",
   "paths.v054": "tools/train_data_v054/train_data",
   "synthesis.ollama_url": "http://127.0.0.1:11434",
-  "llm.model": "qwen3:8b",
   "batch.set": {"llm.max_concurrent": 2},
   "batch.workers": 2,
   "batch.server.auto": false,

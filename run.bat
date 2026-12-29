@@ -12,7 +12,7 @@ cd /d "%~dp0"
 chcp 65001 >nul
 set PYTHONUTF8=1
 set PYTHONIOENCODING=utf-8
-if not defined AEC_AGENT set AEC_AGENT=road-local
+if not defined AEC_AGENT set AEC_AGENT=road-win
 
 if not defined AEC_PYTHON if exist "%USERPROFILE%\.conda\envs\venv_lmm\python.exe" set AEC_PYTHON=%USERPROFILE%\.conda\envs\venv_lmm\python.exe
 if defined AEC_PYTHON (set VPY=%AEC_PYTHON%) else (set VPY=.venv\Scripts\python.exe)
