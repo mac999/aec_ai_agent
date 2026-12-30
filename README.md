@@ -8,16 +8,16 @@ Numbers are compared in code. The language model reads the question, points at
 the passage that holds a limit, and writes the explanation. A limit it names is
 used only if the quoted text is found verbatim in that passage.
 
-![Review of a design value](docs/presentation/images/01_review.png)
+![Review of a design value](docs/images/screen_review.png)
 
 | | |
 |---|---|
-| ![Photo of a sheet](docs/presentation/images/02_photo.png) | ![Source clause](docs/presentation/images/04_document.png) |
+| ![Photo of a sheet](docs/images/screen_photo.png) | ![Source clause](docs/images/screen_clause.png) |
 | A photographed sheet, judged value by value | The cited clause, opened at its place |
-| ![Graph](docs/presentation/images/09_graph.png) | ![Answer keys](docs/presentation/images/10_eval.png) |
+| ![Graph](docs/images/screen_graph.png) | ![Answer keys](docs/images/screen_comparison.png) |
 | Clauses, norms and limits as a graph | Answer keys and every system's answers |
-| ![Datasets](docs/presentation/images/06_dataset.png) | ![English, dark](docs/presentation/images/12_dark_en.png) |
-| Datasets for fine-tuning, RAG, vectors and graph | English and dark mode |
+| ![Datasets](docs/images/screen_dataset.png) | ![English](docs/images/screen_english.png) |
+| Datasets for fine-tuning, RAG, vectors and graph | The same review in English |
 
 ## Quick start
 
@@ -118,7 +118,7 @@ Accuracy on the 678 frozen questions. The agent is right on 91.4 %, plain BM25 s
 
 ![Accuracy by system and use case](docs/images/evaluation.png)
 
-A missing orange dot is hidden under the blue one, at the same value. Most of the gain is in the
+An orange ring around a blue dot means the same value. Most of the gain is in the
 design checks, on text and on photos. The agent is not better than plain search on `spec_limit`
 and `spec_verdict`, and `cross_reference` is still weak: 4 of 15.
 
@@ -127,7 +127,7 @@ With the smaller Q4 model of the demo server the agent reached 92.3 %, no signif
 ![Median response time](docs/images/latency.png)
 
 Times are from the evaluation run, six questions at a time. Reading the photo takes most of a photo question.
-`python docs/charts.py` draws the data and time charts again (needs `matplotlib`).
+`python docs/charts.py` draws these charts and the data chart again (needs `matplotlib`).
 
 ## Check by topic
 
@@ -243,7 +243,7 @@ See `docs/requirements.md` and `docs/architecture.md`.
 
 | Version | Date | Changes |
 |---|---|---|
-| 0.4 | 2026-12-30 | `run.sh` for Ubuntu, `road-win` profile for one 8 GB GPU, check by topic, data and performance charts, MIT license |
+| 0.4 | 2026-12-30 | `run.sh` for Ubuntu, `road-win` profile for one 8 GB GPU, check by topic, data and performance charts, dark images, MIT license |
 | 0.3 | 2026-12-29 | First version on GitHub. Runs on Windows with `run.bat`; `road-local` profile for one computer |
 | 0.2 | 2026-12-29 | Pipeline page to edit and run flows, source fields in the corpus and datasets, demo server |
 | 0.1 | 2026-12-28 | Agent with search, graph and rule tables; photo input; data pipeline; answer keys and evaluation; web view |
