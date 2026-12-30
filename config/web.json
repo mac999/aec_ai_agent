@@ -29,7 +29,7 @@
  ],
  "_source_line": "Shown under a source: [text key, field, field to use when the first is empty]. Empty ones are left out.",
  "limits": {
-  "question_chars": 2000, "query_chars": 200, "search_results": 15,
+  "question_chars": 2000, "history_turns": 4, "history_answer_chars": 1200, "query_chars": 200, "search_results": 15,
   "page_size": 20, "page_size_max": 50, "review_page_size": 25,
   "summary_chars": 200, "step_detail_chars": 120, "keep_alive_seconds": 20
  },

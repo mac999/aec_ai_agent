@@ -109,7 +109,7 @@ deploy/build.sh IMAGE:TAG               # image without models; they download to
 bash /workspace/aec/run.sh              # in a pod set up without an image: start again after a stop
 ```
 
-Set `AEC_PASSWORD` (12 characters or more) before starting to require a password.
+Set `AEC_PASSWORD` (12 characters or more) before starting to require a password. `THREADS` (default 4) sets the CPU threads per model server; keep it below the cores the container may use.
 
 ## Performance
 
@@ -243,6 +243,7 @@ See `docs/requirements.md` and `docs/architecture.md`.
 
 | Version | Date | Changes |
 |---|---|---|
+| 0.5 | 2026-12-30 | Follow-up messages keep the context of earlier turns; `설계속도 100km` is read as km/h; demo server writes answers about twice as fast (CPU threads limited to the quota) |
 | 0.4 | 2026-12-30 | `run.sh` for Ubuntu, `road-win` profile for one 8 GB GPU, check by topic, data and performance charts, dark images, MIT license |
 | 0.3 | 2026-12-29 | First version on GitHub. Runs on Windows with `run.bat`; `road-local` profile for one computer |
 | 0.2 | 2026-12-29 | Pipeline page to edit and run flows, source fields in the corpus and datasets, demo server |

@@ -1,6 +1,6 @@
 "use strict";
 /* Questions, answers and the source panel. */
-let context = {};
+let context = {}, turns = [];      // sent back with the next question; the server keeps neither
 
 document.addEventListener("click", e => {
   const c = e.target.closest("[data-cite]");
@@ -86,7 +86,7 @@ function drawSide() {
 /* One reply: state in, markup out, so a language switch only repaints. The written answer keeps its language. */
 const replies = [];
 function stepList(s) {
-  return Object.values(s.steps).map(d => `<span class="step${d.status === "start" ? " run" : ""}">${t("step." + d.step)}${d.detail ? " · " + esc((d.step === "translate" ? d.detail : tr(d.detail)).slice(0, VIEW.limits.step_detail_chars)) : ""}</span>`).join("");
+  return Object.values(s.steps).map(d => `<span class="step${d.status === "start" ? " run" : ""}">${t("step." + d.step)}${d.detail ? " · " + esc((["translate", "context"].includes(d.step) ? d.detail : tr(d.detail)).slice(0, VIEW.limits.step_detail_chars)) : ""}</span>`).join("");
 }
 function footer(d) {
   const c = d.checks, flag = (list, bad, none) => list.length ? `<span class="bad">${esc(t(bad, {s: list.join(", ")}))}</span>` : t(none);
@@ -124,15 +124,15 @@ async function ask(q) {
     sources(d) { side = d; drawSide(); },
     verdicts(d) { s.verdicts = d; paint(reply); },
     token(d) { s.text += d; $(".body", reply.el).innerHTML = render(s.text); },
-    done(d) { context = d.context; s.done = d; paint(reply); },
+    done(d) { context = d.context; turns = [...turns, d.turn].slice(-VIEW.limits.history_turns); s.done = d; paint(reply); },
     error(d) { s.error = () => has(d.message) ? t(d.message, d.vars) : tr(d.message); paint(reply); },
   };
   try {
     const form = new FormData();
-    form.append("question", q); form.append("context", JSON.stringify(context)); form.append("lang", lang);
+    form.append("question", q); form.append("context", JSON.stringify(context)); form.append("history", JSON.stringify(turns)); form.append("lang", lang);
     files.forEach(f => form.append("image", f));
     const r = await fetch("/api/ask", files.length ? {method: "POST", body: form}
-      : {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({question: q, context, lang})});
+      : {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({question: q, context, history: turns, lang})});
     if (!r.ok) { const e = await r.json().catch(() => ({})); on.error({message: e.error || "error.request", vars: e.vars}); $("#send").disabled = false; return; }
     const reader = r.body.pipeThrough(new TextDecoderStream()).getReader();
     for (let buf = "", x; !(x = await reader.read()).done;) {

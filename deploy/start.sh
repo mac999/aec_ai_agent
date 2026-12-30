@@ -6,6 +6,10 @@ VOLUME=${VOLUME:-/workspace}; PORT=${PORT:-5030}; GRAPH_MODULE=${GRAPH_MODULE:-/
 MODELS=${MODELS:-"qwen3.8:27b-mtp-q4_K_M qwen3-vl:30b bge-m3:latest"}
 export OLLAMA_MODELS="$VOLUME/ollama" OLLAMA_HOST=127.0.0.1:11434 OLLAMA_KEEP_ALIVE=-1 \
        OLLAMA_MAX_LOADED_MODELS=3 OLLAMA_NUM_PARALLEL=${OLLAMA_NUM_PARALLEL:-2} OLLAMA_FLASH_ATTENTION=1
+# A rented container may use a few cores but sees all of the host's. One thread per visible core
+# overruns the CPU quota, and the pauses halve the answer speed, although the models are on the GPU.
+export LLAMA_ARG_THREADS=${THREADS:-4}
+export LLAMA_ARG_THREADS_BATCH=$LLAMA_ARG_THREADS OMP_NUM_THREADS=$LLAMA_ARG_THREADS OPENBLAS_NUM_THREADS=$LLAMA_ARG_THREADS
 mkdir -p "$OLLAMA_MODELS" /var/lib/graph
 
 # The web view is open to anyone with the address, unless AEC_PASSWORD is set.

@@ -47,6 +47,8 @@
   "documents": "건설 문서와 현장 사진"
  },
  "vocabulary": {
+  "_shorthand": "[pattern, full form]: units left off when typing.",
+  "shorthand": [["((?:속도|시속)\\s*(?:는|가|은|이|를|:|=)?\\s*(?:시속\\s*)?\\d+(?:\\.\\d+)?)\\s*(?:km|㎞|킬로(?:미터)?)(?!\\s*/|[A-Za-z])", "\\1km/h"]],
   "synonyms": {
    "road_class": {
     "고속도로": "고속국도",

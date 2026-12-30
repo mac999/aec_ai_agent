@@ -5,6 +5,7 @@ from flask import Blueprint, Response, jsonify, render_template, request
 
 from ...vision import ImageError, load_images
 from ..conversation import read_context
+from ..followup import read_history
 
 
 def blueprint(s):
@@ -28,8 +29,16 @@ def blueprint(s):
         if not question and not images:
             return jsonify(error="error.empty"), 400
 
+        history = form.get("history")
+        if isinstance(history, str):        # a multipart form carries it as text
+            try:
+                history = json.loads(history)
+            except ValueError:
+                history = None
+        history = read_history(history, s.view["limits"])
+
         def stream():
-            for kind, data in s.conversation.events(question, images, read_context(form.get("context")), str(form.get("lang"))):
+            for kind, data in s.conversation.events(question, images, read_context(form.get("context")), str(form.get("lang")), history):
                 yield f"event: {kind}\ndata: {json.dumps(data, ensure_ascii=False)}\n\n" if kind else ": keep-alive\n\n"
         return Response(stream(), mimetype="text/event-stream", headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"})
     return bp
