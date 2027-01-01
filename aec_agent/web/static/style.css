@@ -45,7 +45,7 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 .scroll{overflow-x:auto}
 .box{background:var(--panel);border:1px solid var(--line);border-radius:8px}
 .verdicts{margin-bottom:14px}.verdicts tr:last-child td{border-bottom:0}
-.v{font-weight:650;white-space:nowrap}.v.ok{color:var(--good)}.v.cond{color:var(--warn)}.v.bad{color:var(--bad)}.v.unk{color:var(--unk)}
+.v{font-weight:650;white-space:nowrap}.v.ok{color:var(--good)}.v.cond{color:var(--warn)}.v.bad{color:var(--bad)}.v.unk{color:var(--unk)}.v.calc{color:var(--accent)}
 .body p{margin:0 0 10px}.body ul{margin:0 0 10px;padding-left:22px}
 .cite{border:0;background:var(--soft);color:var(--accent);border-radius:4px;padding:0 5px;font-size:12px;margin:0 1px}
 .cite:hover{background:var(--accent);color:var(--on)}
@@ -154,3 +154,7 @@ form.flowbar{padding-top:0}form.flowbar input{flex:0 1 340px;padding:5px 10px}fo
 #flow-log{flex:0 0 var(--flowlog);margin:0;overflow:auto;padding:8px 16px;background:var(--panel);font:12.5px/1.55 ui-monospace,monospace;white-space:pre-wrap;overflow-wrap:anywhere}
 @media(max-width:900px){.flowwork{display:block}.board{height:55vh}#flow-palette{border:0}#flow-palette .plain{display:inline-block;width:auto;margin-right:4px}#flow-log{max-height:40vh}}
 #flow-log:empty::before{content:attr(data-empty);color:var(--fg2)}
+.chatbar{display:flex;gap:6px;align-items:center;padding:4px 0 6px;flex-wrap:wrap}.chatbar .grow{flex:1}.chatbar select{max-width:260px}
+#ready.wait{color:var(--warn)}#ready.down{color:var(--bad)}
+.exports{margin-top:6px;display:flex;gap:6px}.exports button{font-size:.85em}
+.batch td.v{white-space:nowrap}.batch .bar{height:4px;background:var(--soft);border-radius:2px;margin:6px 0}.batch .bar i{display:block;height:100%;background:var(--accent);border-radius:2px}

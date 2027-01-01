@@ -13,6 +13,7 @@ from ..queries.library import Library
 from ..queries.reviews import Review
 from .conversation import Conversation
 from .language import load_packs
+from .readiness import Readiness
 
 
 def _plain(x):
@@ -34,6 +35,7 @@ class Services:
         self.review = Review(cfg, self.library)
         self.flows = Flows(cfg)
         self.runner = Runner(self.flows)
+        self.readiness = Readiness(cfg, agent.llm)
         self.conversation = Conversation(cfg, agent, self.packs, self.linked)
 
     # ------------------------------------------------ what templates and pages need

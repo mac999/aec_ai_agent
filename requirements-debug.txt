@@ -9,3 +9,5 @@ scipy==1.18.0
 pyhwp==0.1b15
 pytest==9.2.0
 six==1.17.0
+openpyxl==3.1.5
+python-docx==1.2.0

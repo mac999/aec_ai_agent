@@ -94,7 +94,7 @@ class Evaluator:
     def _version(self, cfg: Config) -> str:
         """Code and corpus behind an answer; a change to either makes old answers unusable."""
         src = Path(__file__).parent
-        rules = [src / "agent" / "parse.py", src / "checker.py", src / "ontology.py", ROOT / cfg["ontology"]]
+        rules = [src / "agent" / "parse.py", src / "checker.py", src / "ontology.py", src / "formulas.py", ROOT / cfg["ontology"]]
         files = [*sorted({*(src / "agent").glob("*.py")} - set(rules)), *sorted((src / "retrieval").glob("*.py")),
                  *(src / f"{n}.py" for n in ("vision", "llm", "clauses")),
                  *(rules if cfg.at("agent.use_rules") else [])]

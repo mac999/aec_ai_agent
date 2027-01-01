@@ -19,7 +19,7 @@
   "light": {"bg": "#f6f7f5", "panel": "#fff", "soft": "#edf0ec", "line": "#d8ddd6", "fg": "#1a211c", "fg2": "#566159", "accent": "#1f6b4a", "on": "#fff", "good": "#1b7a45", "warn": "#96620a", "bad": "#b5342c", "unk": "#5b6472"},
   "dark": {"bg": "#121613", "panel": "#1a201c", "soft": "#232a25", "line": "#343d36", "fg": "#e7ece8", "fg2": "#9faba2", "accent": "#5fc191", "on": "#0c1410", "good": "#5fcb8c", "warn": "#e0b050", "bad": "#f0837a", "unk": "#a9b3c0"}
  },
- "verdict_styles": {"적합": "ok", "조건부 적합": "cond", "부적합": "bad", "판단 불가": "unk"},
+ "verdict_styles": {"적합": "ok", "조건부 적합": "cond", "부적합": "bad", "판단 불가": "unk", "계산": "calc"},
  "photo_question": "사진에 적힌 값이 기준에 맞는지 검토해 줘.",
  "source_line": [
   ["src.issuer", "provenance.issuing_body", "provenance.source_org"],
@@ -31,8 +31,11 @@
  "limits": {
   "question_chars": 2000, "history_turns": 4, "history_answer_chars": 1200, "query_chars": 200, "search_results": 15,
   "page_size": 20, "page_size_max": 50, "review_page_size": 25,
-  "summary_chars": 200, "step_detail_chars": 120, "keep_alive_seconds": 20
+  "summary_chars": 200, "step_detail_chars": 120, "keep_alive_seconds": 20,
+  "report_rows": 30, "report_sources": 12, "report_chars": 6000, "batch_rows": 50, "batch_workers": 2, "saved_chats": 20
  },
+ "readiness": {"probe": true, "interval_seconds": 3, "poll_ms": 3000},
+ "_readiness": "probe: ask the chat and embedding models once at start; the page holds questions until they answer.",
  "cache": {"dataset_files": 24, "documents": 16, "pages": 40},
  "document": {"page_dpi": 150},
  "metrics": {"requests": 500, "recent": 20, "stages": 12, "evaluations": 10, "skip_sources": "eval"},

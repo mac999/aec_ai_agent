@@ -6,7 +6,7 @@ from collections import Counter
 
 import numpy as np
 
-from ..clauses import CODE_REF
+from ..clauses import CODE_REF, LIMIT
 from ..config import Config, read_jsonl
 from ..retrieval import RETRIEVERS
 
@@ -46,6 +46,30 @@ class EvidenceFinder:
         want = [i for i in ids if contains and any(all(w in line for w in contains) for line in self.rows[i]["text"].split("\n"))]
         return [{**self.rows[i], "score": 1.0, "via": "rule"} for i in dict.fromkeys([*ids[:1], *want[:1]])]
 
+    def passage(self, title: str, words: str) -> list[dict]:
+        """The chunk of a document that holds these words, spaces ignored."""
+        want = re.sub(r"\s+", "", words)
+        for i, r in enumerate(self.rows):
+            if r["title"] == title and r["current"] and want in re.sub(r"\s+", "", r["text"]):
+                return [{**r, "score": 1.0, "via": "formula"}]
+        return []
+
+    def named(self, query: str) -> list[dict]:
+        """Clauses the question names: 「title」 4.2.3.1, 「rule」 제3조, or KDS 24 14 21 (4.2.3.1)."""
+        out = []
+        for m in re.finditer(r"「([^」]{2,80})」\s*(제\d+조(?:의\d+)?|\d{1,2}(?:\.\d{1,2}){0,4})", query):
+            name, no = m[1].replace("·", " ").split(), m[2]
+            code = CODE_REF.search(m[1])
+            titles = {t for t, c in self.by_clause if c == no and (
+                (code and t.startswith(f"{code[1]} {code[2]} {code[3]} {code[4]}")) or t.replace("·", " ").split() == name)}
+            for t in sorted(titles):
+                out += [i for i in self.by_clause[(t, no)] if self.rows[i]["current"]][:2]
+        for m in CODE_REF.finditer(query):
+            if m[5]:
+                out += [i for (t, c), ids in self.by_clause.items() if c == m[5] and t.startswith(f"{m[1]} {m[2]} {m[3]} {m[4]}")
+                        for i in ids[:2] if self.rows[i]["current"]]
+        return [{**self.rows[i], "score": 1.0, "via": "named"} for i in dict.fromkeys(out)][:4]
+
     @staticmethod
     def node_id(c: dict) -> str:
         return f"clause:{c['doc_id']}#{c['clause'] or c['id']}"
@@ -65,9 +89,10 @@ class EvidenceFinder:
                 nxt.append(n["id"])
                 ids = [i for i in n.get("chunks", []) if i in self.by_id and i not in have]
                 if ids:
-                    # Of a long clause, keep the part that shares most words with the question.
+                    # Of a long clause, keep a part that states a limit, then the one sharing most words with the question.
                     words = set(re.findall(r"[가-힣]{2,}|\d+", query))
-                    best = max(ids, key=lambda i: sum(w in self.rows[self.by_id[i]]["text"] for w in words))
+                    best = max(ids, key=lambda i: (bool(LIMIT.search(self.rows[self.by_id[i]]["text"])),
+                                                   sum(w in self.rows[self.by_id[i]]["text"] for w in words)))
                     have.add(best)
                     extra.append({**self.rows[self.by_id[best]], "score": 0.0, "via": "reference",
                                   "from": e["src"].split("#")[-1]})

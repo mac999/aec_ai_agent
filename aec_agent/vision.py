@@ -53,8 +53,12 @@ class ImageReader:
 
     def read(self, images: list[bytes], question: str) -> dict:
         b64 = [base64.b64encode(i).decode() for i in images]
-        got = self.model.json([{"role": "system", "content": self.prompt},
-                               {"role": "user", "content": f"질문: {question or '이 사진을 판독하라.'}", "images": b64}])
+        messages = [{"role": "system", "content": self.prompt},
+                    {"role": "user", "content": f"질문: {question or '이 사진을 판독하라.'}", "images": b64}]
+        got = self.model.json(messages)
+        if not got.get("fields") and self.model.cfg.get("think"):
+            # Thinking can use up the output limit before the JSON is written; ask once more without it.
+            got = self.model.json(messages, think=False) or got
 
         fields = got.get("fields") if isinstance(got.get("fields"), list) else []
         unclear = got.get("unclear") if isinstance(got.get("unclear"), list) else []

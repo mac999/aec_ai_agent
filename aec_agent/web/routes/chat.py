@@ -16,6 +16,10 @@ def blueprint(s):
         return render_template("index.html", documents=sum(d["current"] for d in s.catalog.documents()),
                                model=s.cfg.at("llm.model"), max_files=vision["max_pages"], **s.page())
 
+    @bp.get("/api/ready")
+    def ready():
+        return jsonify(s.readiness.state())
+
     @bp.post("/api/ask")
     def ask():
         """JSON, or a multipart form when pictures come along. Pictures are not kept."""

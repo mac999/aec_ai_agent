@@ -8,11 +8,16 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass, field
 
-from ..checker import UNITS
+from ..checker import LOOSE, UNITS, convert
 from ..ontology import Ontology
 
 NUM = r"(\d{1,3}(?:,\d{3})+|\d+(?:\.\d+)?)"
-UNIT = "|".join(sorted(map(re.escape, UNITS), key=len, reverse=True))
+UNIT = "|".join(sorted(map(re.escape, UNITS.keys() - LOOSE), key=len, reverse=True))
+# A value outside the ontology: "<item> 값이 1.44배이다", "<item>가 32MPa 나왔는데".
+ANY_UNIT = "|".join(sorted(map(re.escape, [*UNITS, "명", "개", "회", "개소", "본"]), key=len, reverse=True))
+VALUE = re.compile(rf"{NUM}\s*({ANY_UNIT})(?=$|[\s,.?!)~]|이[다고면며야]|인|입니|면|라면|이라|로|으로|이|가|은|는|을|를|나|까지|정도|에|의|씩|짜리)")
+CHECKING = re.compile(r"적합|부적합|맞[아나는니냐]|만족|괜찮|돼[?요]?|되[나는니]|될까|가능|합격|문제|충족|써도|해도|이다[.?]?\s*$|기준에")
+TAIL = re.compile(r"(?:\s|값|이|가|은|는|을|를|의|:|=|로|으로)+$")
 
 @dataclass
 class Parsed:
@@ -24,6 +29,15 @@ class Parsed:
 
 def _num(s: str) -> float:
     return float(s.replace(",", ""))
+
+
+def fits(unit, want) -> bool:
+    """A value whose unit cannot become the property's unit is not that property."""
+    try:
+        convert(1.0, str(unit or ""), str(want or ""))
+        return True
+    except ValueError:
+        return not unit or str(unit) not in UNITS
 
 
 class QuestionParser:
@@ -47,7 +61,7 @@ class QuestionParser:
                 if any(taken[m.start():m.end()]):
                     continue
                 taken[m.start():m.end()] = [True] * (m.end() - m.start())
-                v = re.match(rf"\s*(?:\([^)]*\))?\s*(?:은|는|이|가|을|를|의|:|=|값)?\s*(?:시속\s*)?{NUM}\s*({UNIT})?", q[m.end():])
+                v = re.match(rf"\s*(?:\([^)]*\))?\s*(?:[A-Za-z]{{1,2}}\s*(?=[=:]|\d))?\s*(?:은|는|이|가|을|를|의|:|=|값)?\s*(?:시속\s*)?{NUM}\s*({UNIT})?", q[m.end():])
                 # "80km/h 설계속도" reads backwards only for the speed itself.
                 back = None if v else (re.search(rf"{NUM}\s*(km/h)\s*(?:의\s*)?$", q[:m.start()]) if key == "design_speed" else None)
                 g = v or back
@@ -111,7 +125,7 @@ class QuestionParser:
         used = {c["value"] for c in base.checks} | {v for v in base.facts.values() if isinstance(v, float)}
         for c in got.get("checks") or []:
             if isinstance(c, dict) and c.get("property") in o.properties and ok(c.get("value")) \
-                    and c["value"] not in used and c["property"] not in {x["property"] for x in base.checks} \
+                    and fits(c.get("unit"), o.properties[c["property"]].get("unit")) and c["value"] not in used and c["property"] not in {x["property"] for x in base.checks} \
                     and c["property"] not in base.facts:
                 base.checks.append({"property": c["property"], "value": float(c["value"]), "unit": str(c.get("unit") or "")})
                 base.asks = [a for a in base.asks if a != c["property"]]
@@ -119,4 +133,28 @@ class QuestionParser:
         for c in got.get("other") or []:
             if isinstance(c, dict) and ok(c.get("value")) and c["value"] not in used and c.get("item"):
                 base.other.append({"item": str(c["item"])[:60], "value": float(c["value"]), "unit": str(c.get("unit") or "")})
+        speed = [c for c in base.checks if c["property"] == "design_speed"]
+        if speed and len(base.checks) > 1:        # beside another value it is that value's condition
+            base.checks.remove(speed[0])
+            base.facts.setdefault("design_speed", speed[0]["value"])
+        own = q.split("\n[사진 판독]")[0]           # the photo reading is not the user's own wording
+        if not base.checks and not base.other and CHECKING.search(own):
+            base.other = self.values(own, used)
         return base
+
+    @staticmethod
+    def values(q: str, used: set) -> list[dict]:
+        """Values the model missed, one per phrase, named by the words before them. Brackets hold conditions."""
+        flat = re.sub(r"\([^)]*\)|「[^」]*」|\[[^]]*\]", lambda m: " " * len(m[0]), q)
+        out = []
+        for part in re.split(r",(?!\d{3})|\.(?!\d)|[?!\n]|이고|인데|하고|기준으로", flat):
+            found = [m for m in VALUE.finditer(part) if _num(m[1]) not in used]
+            if not found:
+                continue
+            m = found[-1]                              # "28일 강도가 32MPa": the last one is measured
+            head = TAIL.sub("", re.sub(r"[\d.,]+\s*[x×*]\s*$", "", part[:m.start()])).strip()
+            words = head.split()[-6:]
+            if words and len("".join(words)) >= 2:
+                out.append({"item": " ".join(words)[:60], "value": _num(m[1]), "unit": m[2]})
+                used = used | {_num(m[1])}
+        return out[:4]

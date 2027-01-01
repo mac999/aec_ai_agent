@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import logging
 import operator
+import re
 import time
 from dataclasses import asdict
 from typing import Annotated, TypedDict
@@ -15,11 +16,12 @@ from langgraph.graph import END, START, StateGraph
 
 from ..checker import CONDITIONAL, FAIL, PASS, UNKNOWN, convert, satisfies
 from ..config import Config
+from ..formulas import Formulas
 from ..ontology import Ontology
 from ..telemetry import Meter, PerfLog, mark_first_token, record_call
 from ..vision import as_text
 from .parse import Parsed, QuestionParser
-from .verify import quote_supports, verify
+from .verify import quote_supports, states, table_supports, verify
 
 log = logging.getLogger("aec")
 OPS = {"이상": ">=", "이하": "<=", "이내": "<=", "초과": ">", "미만": "<"}
@@ -44,6 +46,7 @@ SYSTEM = """너는 {role}다. 아래 [근거]와 [판정 결과]만 사용해 �
 - 사실마다 문장 끝에 근거 번호를 [S1] 형식으로 붙인다. 목록에 없는 번호를 만들지 않는다.
 - [판정 결과]는 계산으로 확정된 것이다. 바꾸거나 다시 계산하지 말고 이유와 조치만 설명한다.
 - 근거에 답이 없으면 "제공된 기준에서 확인할 수 없습니다"라고 쓰고 무엇이 필요한지 말한다.
+- 질문한 조항이 다른 조항을 따르도록 정했으면, 참조로 표시된 그 조항의 수치 기준을 찾아 답한다.
 - [사진 판독]은 사진에서 읽은 값이다. 판독값을 썼으면 그렇다고 밝히고, 사진만으로 알 수 없는 것은 단정하지 않는다.
 - 근거에 없는 숫자나 조문 번호를 쓰지 않는다. 짧고 분명하게, 결론부터 쓴다. "[판정 결과]", "[근거]" 같은 표시는 답에 옮기지 않는다."""
 
@@ -58,14 +61,18 @@ class Agent:
     def __init__(self, cfg: Config, onto: Ontology, checker, finder, llm, reader=None):
         self.reader, self.perf = reader, PerfLog(cfg)
         self.cfg, self.onto, self.checker, self.finder, self.llm = cfg, onto, checker, finder, llm
-        self.parser, self.opt = QuestionParser(onto, cfg["profile"]), cfg["agent"]
+        self.parser, self.opt, self.formulas = QuestionParser(onto, cfg["profile"]), cfg["agent"], Formulas(onto)
         self.system, self.system_alone = (p.format(**cfg["profile"]["prompts"]) for p in (SYSTEM, SYSTEM_ALONE))
-        g, steps = StateGraph(State), ("look", "understand", "search", "check", "answer", "verify")
+        steps = ("look", "understand", "search", "check", "answer", "verify")
+        self.app, self.judge_only = self._compile(steps), self._compile(steps[:4])
+
+    def _compile(self, steps):
+        g = StateGraph(State)
         for s in steps:
             g.add_node(s, self._traced(s, getattr(self, "_" + s)))
         for a, b in zip((START, *steps), (*steps, END)):
             g.add_edge(a, b)
-        self.app = g.compile()
+        return g.compile()
 
     # ------------------------------------------------------------ plumbing
     @staticmethod
@@ -101,6 +108,13 @@ class Agent:
                 "absent": s["absent"], "checks": s["checks"], "trace": s["trace"],
                 "context": {"facts": p.facts, "checks": p.checks, "asks": p.asks,
                             "expecting": sorted({k for v in s["verdicts"] for k in v.get("missing_keys", [])})}}
+
+    def judge(self, question: str) -> dict:
+        """Verdict rows without the written answer, for many values at once."""
+        with Meter() as meter:
+            s = self.judge_only.invoke({"question": question, "images": [], "context": {}, "trace": [], "emit": lambda kind, data: None})
+        return {"question": question, "verdicts": s["verdicts"], "sources": s["sources"],
+                "seconds": meter.seconds(), "model_failures": sum(c["kind"] == "failed" for c in meter.calls)}
 
     @staticmethod
     def _down(e: Exception) -> None:
@@ -148,12 +162,19 @@ class Agent:
         p, onto = s["parsed"], self.onto
         if not self.opt["use_retrieval"]:
             return {"sources": [], "absent": []}, "검색 사용 안 함"
-        hits, props = [], [c["property"] for c in p.checks] + p.asks
+        hits, props = self.finder.named(s["question"]) if self.opt["use_graph"] else [], [c["property"] for c in p.checks] + p.asks
+        for f in self.formulas.relevant(props):
+            for src in (f["source"], f.get("range", {}).get("source")):
+                hits += self.finder.passage(src["title"], src["find"]) if src else []
         for prop in props:
             for r in self.checker.candidates(prop, p.facts)[:1]:
                 cond = [onto.describe({k: v}) for k, v in r.when.items() if k in p.facts and onto.describe({k: v})]
                 hits += self.finder.clause(onto.norm["title"], r.clause, cond)
         query = " ".join([s["question"], *map(onto.label, props), *(c["item"] for c in p.other)])
+        first: dict = {}
+        for h in hits:
+            first.setdefault(h["id"], h)
+        hits = list(first.values())
         have = {h["id"] for h in hits}
         hits += [h for h in self.finder.search(query) if h["id"] not in have]
         extra, absent = self.finder.expand(hits, query, self.opt["reference_limit"]) if self.opt["use_graph"] else ([], [])
@@ -182,10 +203,31 @@ class Agent:
                             + (f". 단서: {cand[0].relief['when']}" if cand[0].relief else ""),
                             "clause": f"{self.onto.norm['title']} {cand[0].clause}",
                             "cite": cite.get((self.onto.norm["title"], cand[0].clause), "")})
+        worked = self.formulas.work({c["property"]: convert(c["value"], c["unit"], self.onto.properties[c["property"]]["unit"])
+                                     for c in p.checks if self._convertible(c)}, p.asks)
+        if any(w["verdict"] == "계산" for w in worked):
+            # Values given to work something out are inputs; an undecidable check on them is noise.
+            inputs = self.formulas.inputs()
+            out = [v for v in out if not (v["verdict"] == UNKNOWN and v["missing"] and self._key(v["item"]) in inputs)]
+        for w in worked:
+            hit = next((x for x in s["sources"] if x["title"] == w["source"]["title"]
+                        and re.sub(r"\s+", "", w["source"]["find"]) in re.sub(r"\s+", "", x["text"])), None)
+            out.append({**{k: v for k, v in w.items() if k not in ("source", "formula")},
+                        "clause": f"{hit['title']} {hit['clause']}" if hit else w["source"]["title"], "cite": hit["cite"] if hit else ""})
         if p.other:
             out += self._check_passages(s)
         s["emit"]("verdicts", out)
         return {"verdicts": out}, ", ".join(f"{v['item']} {v['verdict']}" for v in out) or "수치 판정 없음"
+
+    def _convertible(self, c: dict) -> bool:
+        try:
+            convert(c["value"], c["unit"], self.onto.properties[c["property"]]["unit"])
+            return True
+        except ValueError:
+            return False
+
+    def _key(self, label: str) -> str:
+        return next((k for k, p in self.onto.properties.items() if p["label"] == label), label)
 
     def _check_passages(self, s: State) -> list[dict]:
         """Values outside the rule tables: the model finds the limit, code verifies and compares."""
@@ -193,10 +235,16 @@ class Agent:
         listing = "\n".join(f"{i}. {c['item']} {c['value']:g}{c['unit']}" for i, c in enumerate(items))
         got = self._model_json([{"role": "system", "content": EXTRACT},
                                 {"role": "user", "content": f"{self._evidence(s)}\n\n[질문]\n{s['question']}\n\n[항목]\n{listing}"}])
-        found = {}
+        found, asked = {}, set(re.findall(r"[가-힣A-Za-z]{2,}", s["question"]))
+
+        def fits(g):
+            """The question names every word of the limit's condition (or it has none)."""
+            words = re.findall(r"[가-힣A-Za-z]{2,}", str(g.get("condition") or ""))
+            return all(any(w.startswith(a) or a.startswith(w) for a in asked) for w in words)
         for g in got.get("items") or []:
             if isinstance(g, dict) and isinstance(g.get("index"), int) and 0 <= g["index"] < len(items):
-                found.setdefault(g["index"], g)
+                if g["index"] not in found or fits(g) > fits(found[g["index"]]):
+                    found[g["index"]] = g
         out = []
         for i, c in enumerate(items):
             g, x = found.get(i), None
@@ -207,8 +255,9 @@ class Agent:
                 continue
             op, limit = OPS.get(g.get("qualifier")), g.get("limit")
             quote = str(g.get("quote") or "")
-            if not op or not isinstance(limit, (int, float)) or not quote_supports(quote, limit, x["text"]) \
-                    or g["qualifier"] not in quote:
+            verbatim = isinstance(limit, (int, float)) and quote_supports(quote, limit, x["text"])
+            row_of_table = isinstance(limit, (int, float)) and not verbatim and table_supports(quote, limit, x["text"])
+            if not op or not (verbatim or row_of_table) or not states(g["qualifier"], quote if verbatim else x["text"]):
                 row["reason"] = "모델이 제시한 기준을 조문 원문에서 확인하지 못했습니다"
                 continue
             row.update(clause=f"{x['title']} {x['clause']}".strip(), cite=x["cite"], quote=quote)
@@ -229,7 +278,9 @@ class Agent:
     def _evidence(self, s: State) -> str:
         n = self.opt["source_chars"]
         return "[근거]\n" + "\n\n".join(
-            f"[{x['cite']}] {x['title']} {x['clause']} {x['clause_title']}".rstrip() + f"\n{x['text'][:n]}" for x in s["sources"])
+            f"[{x['cite']}] {x['title']} {x['clause']} {x['clause_title']}".rstrip()
+            + (f" (참조: {x['from']} 조항이 따르도록 한 조항)" if x.get("via") == "reference" and x.get("from") else "")
+            + f"\n{x['text'][:n]}" for x in s["sources"])
 
     def _answer(self, s: State):
         table = "\n".join(f"- {v['item']} {v['value']}: {v['verdict']} — {v['reason']} "

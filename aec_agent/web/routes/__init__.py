@@ -5,7 +5,7 @@ from importlib import import_module
 
 from flask import request
 
-PAGES = ("chat", "search", "data", "graph", "evaluation", "metrics", "documents", "flows")
+PAGES = ("chat", "search", "data", "graph", "evaluation", "metrics", "documents", "flows", "export")
 
 
 def register(app, services) -> None:

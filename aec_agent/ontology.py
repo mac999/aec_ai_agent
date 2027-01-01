@@ -39,6 +39,7 @@ class Ontology:
         self.norm, self.conditions = d["norm"], d["conditions"]
         self.properties, self.rules = d["properties"], d["rules"]
         self.text_tables = {int(k): v for k, v in d.get("text_tables", {}).items()}
+        self.formulas = d.get("formulas", [])
         self.requirements = [r for rule in self.rules for r in self._flatten(rule)]
 
     def label(self, key: str) -> str:

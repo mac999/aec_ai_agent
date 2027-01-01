@@ -59,10 +59,12 @@ class GeneratorTool:
         spec = importlib.util.spec_from_file_location("_gen_hwpx", self.repo / "src" / "hwpx_extractor.py")
         mod, keep = importlib.util.module_from_spec(spec), sys.dont_write_bytecode
         sys.dont_write_bytecode = True
+        sys.modules[spec.name] = mod               # dataclasses look their module up here
         try:
             spec.loader.exec_module(mod)
         finally:
             sys.dont_write_bytecode = keep
+            sys.modules.pop(spec.name, None)
         return [b for _, text in mod.read_hwpx(path) for b in text.split("\n\n") if b.strip()]
 
 

@@ -53,7 +53,7 @@
   "vision": {
     "_comment": "Reads photos, scans and drawings. Any backend from llm works.",
     "backend": "ollama", "base_url": "http://127.0.0.1:11437", "model": "qwen3-vl:30b",
-    "think": true, "max_tokens": 3000, "temperature": 0.0, "timeout": 300, "num_ctx": 12288,
+    "think": true, "max_tokens": 6000, "temperature": 0.0, "timeout": 300, "num_ctx": 12288,
     "max_long_edge": 1400, "max_upload_mb": 15, "max_pages": 3
   },
   "logging": {

@@ -2,10 +2,12 @@ falkordb
 flask
 langgraph
 numpy
+openpyxl
 pillow
 pyhwp
 pymupdf
 pytest
+python-docx
 requests
 scipy
 six

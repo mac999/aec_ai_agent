@@ -19,6 +19,13 @@
 
 <main id="tab-chat" class="tab chat">
   <section class="talk">
+    <div class="chatbar">
+      <button type="button" id="new-chat" class="plain" {{ t("chat.new") }}</button>
+      <select id="saved" data-t-label="chat.saved"></select>
+      <button type="button" id="batch" class="plain" {{ t("batch.button") }}</button>
+      <input type="file" id="batch-file" accept=".xlsx,.csv" hidden>
+      <span class="grow"></span><span id="ready" class="dim" role="status"></span>
+    </div>
     <div id="log" aria-live="polite">
       <div class="empty" id="empty">
         <h1 {{ t("empty.title") }}</h1>

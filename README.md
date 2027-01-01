@@ -8,6 +8,11 @@ Numbers are compared in code. The language model reads the question, points at
 the passage that holds a limit, and writes the explanation. A limit it names is
 used only if the quoted text is found verbatim in that passage.
 
+![30-second tour of the web view](docs/images/tour.gif)
+
+30-second tour: design review, formula check, photo, batch review, search, datasets, graph and answer keys
+([MP4](docs/images/tour.mp4)).
+
 ![Review of a design value](docs/images/screen_review.png)
 
 | | |
@@ -18,6 +23,8 @@ used only if the quoted text is found verbatim in that passage.
 | Clauses, norms and limits as a graph | Answer keys and every system's answers |
 | ![Datasets](docs/images/screen_dataset.png) | ![English](docs/images/screen_english.png) |
 | Datasets for fine-tuning, RAG, vectors and graph | The same review in English |
+| ![Formula check](docs/images/screen_calc.png) | ![Batch review](docs/images/screen_batch.png) |
+| A formula worked out and checked against its range, with Word/PDF report buttons | Batch review of an Excel or CSV file |
 
 ## Quick start
 
@@ -109,6 +116,15 @@ deploy/build.sh IMAGE:TAG               # image without models; they download to
 bash /workspace/aec/run.sh              # in a pod set up without an image: start again after a stop
 ```
 
+To start the demo each time the pod starts, set the pod's Container Start Command (RunPod console, Edit Pod):
+
+```bash
+bash -c "bash /workspace/aec/run.sh; exec /start.sh"
+```
+
+The models take about two minutes to load after a start. Until they answer, the page says so and holds questions.
+`run.sh` installs again only what `deploy/requirements.txt` added since the last start.
+
 Set `AEC_PASSWORD` (12 characters or more) before starting to require a password. `THREADS` (default 4) sets the CPU threads per model server; keep it below the cores the container may use.
 
 ## Performance
@@ -123,6 +139,26 @@ design checks, on text and on photos. The agent is not better than plain search 
 and `spec_verdict`, and `cross_reference` is still weak: 4 of 15.
 
 With the smaller Q4 model of the demo server the agent reached 92.3 %, no significant difference.
+
+### Revision 0.6
+
+Same 678 questions, same Q4 model, run on the demo server (A40, four at a time, 2027-01-01).
+The agent rose from 92.3 % to 94.8 %: 18 questions gained, 1 lost (McNemar p < 0.001).
+
+![Accuracy before and after revision 0.6](docs/images/revision_accuracy.png)
+
+- `cross_reference` 6 → 13 of 15: a clause that defers to another one now brings that clause's limit.
+- `spec_verdict` +6.5 %: the measured value is read from the question when the model misses it,
+  and limits in flattened tables or stated as a prohibition (`5mm 이상 발생하여서는 안`) are confirmed.
+- The one loss (`uc_spec_verdict-be766fb6200b`) is an answer-key error: the source requires no
+  pressure drop for 5 minutes or more, so 6 minutes passes; the key expects a fail.
+
+![Check by topic before and after](docs/images/revision_topics.png)
+
+![Median response time before and after](docs/images/revision_latency.png)
+
+Times are not comparable one to one: 0.5 ran on an RTX PRO 6000 six at a time, 0.6 on the A40 of
+the demo server four at a time. `python docs/revision_charts.py` draws these three charts.
 
 ![Median response time](docs/images/latency.png)
 
@@ -142,36 +178,37 @@ Each took 2 to 4 s including start-up. Full output: [docs/topic_check.md](docs/t
 | Stopping sight distance | 설계속도 70km/h 도로에서 정지시거 110m 확보했습니다. 기준 만족하나요? | Pass: at least 100 m | Pass |
 | Grade | 산지에 있는 집산도로, 설계속도 50km/h, 종단경사 10.5%면? | Conditional: 10 % or less, 11 % where justified | Conditional |
 | Lane width | 지방지역 설계속도 80km/h 도로 차로폭 최소 얼마야? | 3.5 m | Limit |
-| Right shoulder | 도시지역 설계속도 80km/h, 오른쪽 길어깨 1.2m로 하려는데 돼? | Fail: at least 1.5 m; 0.5 m beside climbing lanes, in tunnels and on bridges | Conditional (1) |
+| Right shoulder | 도시지역 설계속도 80km/h, 오른쪽 길어깨 1.2m로 하려는데 돼? | Fail: at least 1.5 m; 0.5 m beside climbing lanes, in tunnels and on bridges | Conditional |
 | Vertical clearance | 간선도로 위로 육교를 놓는데 시설한계 높이 4.3m면 되나요? | Fail: at least 4.5 m; lists the exceptions | Conditional |
 | Cross slope | 아스팔트 포장 차로 횡단경사를 2.5%로 했는데 맞아? | Fail: 1.5 to 2 % | Fail |
 | Missing condition | 종단경사 5%로 설계했는데 적합한가요? | Asks for road class, terrain and design speed | Undecided |
 | Several values | 지방지역 고속국도 평지, 설계속도 100km/h, 차로폭 3.6m, 오른쪽 길어깨 2.5m, 종단경사 3% | Lane 3.6 m pass, grade 3 % pass, shoulder 2.5 m fail (3 m) | Pass, Pass, Conditional |
-| Block pavement | 차도용 블록포장에서 블록 표층 두께 80mm로 시공해도 되나? | Fail: at least 100 mm | Undecided (2) |
+| Block pavement | 차도용 블록포장에서 블록 표층 두께 80mm로 시공해도 되나? | Fail: at least 100 mm | Fail |
 | Culvert drainage | 횡단배수관 최소관경 기준 알려줘 | 1,000 mm; 800 mm where unavoidable | - |
 | Noise barrier | 방음벽 비상 출입문은 몇 미터마다 설치해야 하지? | One every 250 m, for barriers of 500 m or longer | - |
 | Shotcrete | 고강도 숏크리트 28일 강도가 32MPa 나왔는데 합격이야? | Fail: at least 35 MPa | Fail |
-| Tunnel lighting | 터널 막장 작업장소 조도가 60럭스인데 문제 없나? | Fail: at least 75 lux | Undecided (3) |
+| Tunnel lighting | 터널 막장 작업장소 조도가 60럭스인데 문제 없나? | Fail: at least 75 lux | Fail |
 | GFRP bar (bridge) | G22 GFRP 보강근 인장강도 820MPa면 교량에 쓸 수 있나요? | Pass: at least 800 MPa for G19 and up | Pass |
-| Culvert backfill | 암거 뒤채움할 때 양쪽 높이 차이를 1.3m까지 벌려도 돼? | Fail: 1.0 m or less | Fail |
+| Culvert backfill | 암거 뒤채움할 때 양쪽 높이 차이를 1.3m까지 벌려도 돼? | Fail: 1.0 m or less | Fail, but quotes 200 mm (1) |
 | Soil nail plate | 네일 정착판 크기 300x300mm, 두께 10mm 써도 될까? | Fail: at least 12 mm thick at this size | Pass, Fail |
 | Rockfall fence | 낙석방지울타리 와이어로프 외접원지름 최소값은? | 18 mm | - |
 | Slope greening | 비탈면 녹화에 쓸 유기질 비료 유기물 함량이 22%야. 사용 가능해? | Fail: at least 25 % | Fail |
 | Reinforced soil wall | 보강토옹벽 보강재 장기인장강도 발생 시 변형률 4%면 기준에 맞아? | Pass: 5 % or less | Pass |
 | Instrumentation | 간극수압계 팁 필터 간극크기가 100μm인 제품을 써도 되나? | Fail: 80 μm or less | Fail |
-| English | Rural road, design speed 100 km/h, right shoulder width 2.5 m. Does it comply? | Fail: at least 3 m (answered in Korean, 4) | - |
+| English | Rural road, design speed 100 km/h, right shoulder width 2.5 m. Does it comply? | Fail: at least 3 m (answered in Korean, 3) | Conditional |
 | Not in the standards | 아파트 층간소음 기준은 몇 dB이야? | Says the standards do not cover it | - |
 | Unrelated | 오늘 점심 메뉴 추천해줘 | Says the standards do not cover it | - |
 
-Known gaps. The first three affect the verdict line, not the answer:
+Verdict lines as of revision 0.6 (rerun 2027-01-01). Known gaps:
 
-1. A second, needless line asks for the road class to check the design speed itself.
-2. The limit sits in a flattened table, so its quote could not be confirmed in the source.
-3. `럭스` and `lux` are not recognised as the same unit.
-4. `ask` has no language option and answers in Korean; the web view has one.
+1. Culvert backfill: the verdict line takes the 200 mm layer limit for corrugated steel culverts
+   instead of the general 1.0 m; the verdict itself is right.
+2. Soil nail plate: the plate size 300 mm gets its own, needless line.
+3. `ask` has no language option and answers in Korean; the web view has one.
+4. A clause that defers to another article (`제3조` → `제6조`) does not always give the period.
+5. Asphalt compaction standards (KCS 44 50 05) are not in the corpus yet.
 
-Photos: 5 answer-key sheets were tried. One was not read on the first try because the vision model
-reached its output limit (`vision.max_tokens`), and was read correctly when asked again.
+Photos: `vision.max_tokens` is now 6000, and a reading with no fields is asked again without thinking.
 
 ## Before/after comparison
 
@@ -210,6 +247,10 @@ python run.py --agent fire web --port 5031
 
 ## Web view
 
+- **Review:** each answer can be saved as a Word or PDF report (question, verdicts, answer, cited clauses).
+  "Batch review" takes an Excel or CSV file with item, value, unit and conditions columns (or one question column),
+  judges up to 50 rows and returns the results as Excel (example: `docs/batch_sample.csv`). Chats are kept in the browser, last 20, and can be opened again.
+
 - **Data:** select a dataset to read its records, search vectors by meaning, or walk the graph.
   "View as a graph" draws the ontology, or 1 to 3 hops around a node; double-click opens more neighbours.
 - **Comparison:** select a use case to see each question, its key, the source clause and every answer.
@@ -243,6 +284,7 @@ See `docs/requirements.md` and `docs/architecture.md`.
 
 | Version | Date | Changes |
 |---|---|---|
+| 0.6 | 2027-01-01 | Formula check (clothoid A), cross-references, lux/μm and day/minute units, readiness banner, Word/PDF report, batch review from Excel/CSV, saved chats; 94.8 % on the demo server |
 | 0.5 | 2026-12-30 | Follow-up messages keep the context of earlier turns; `설계속도 100km` is read as km/h; demo server writes answers about twice as fast (CPU threads limited to the quota) |
 | 0.4 | 2026-12-30 | `run.sh` for Ubuntu, `road-win` profile for one 8 GB GPU, check by topic, data and performance charts, dark images, MIT license |
 | 0.3 | 2026-12-29 | First version on GitHub. Runs on Windows with `run.bat`; `road-local` profile for one computer |
